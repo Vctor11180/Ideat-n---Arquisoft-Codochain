@@ -1,0 +1,65 @@
+TÍTULO DEL PROYECTO: StellarFlow
+Marketplace de Factoring Tokenizado & Inclusión Financiera B2B
+Track: Producto / Soluciones en Stellar Fecha: Diciembre 2025
+________________________________________
+1. RESUMEN EJECUTIVO
+StellarFlow es una plataforma descentralizada (dApp) construida sobre la red Stellar y Soroban que soluciona la falta de liquidez en las PyMEs de Latinoamérica.
+Nuestra solución permite a las empresas tokenizar sus facturas por cobrar (Cuentas por Cobrar) y venderlas en un mercado abierto global. A través de la tecnología blockchain, fraccionamos la deuda para permitir que múltiples inversores financien una sola factura, democratizando el acceso a instrumentos de inversión de corto plazo y brindando capital de trabajo inmediato a las empresas productivas, todo bajo la seguridad y transparencia de la red Stellar.
+________________________________________
+2. EL PROBLEMA (Pain Points)
+En América Latina, las PyMEs enfrentan un ciclo de pago de 60 a 90 días por parte de grandes clientes corporativos. Esto genera una brecha de liquidez crítica:
+•	Acceso limitado: La banca tradicional es lenta, burocrática y excluye a pequeñas empresas.
+•	Costos elevados: Las tasas de interés y costos administrativos del factoring tradicional son prohibitivos.
+•	Falta de opciones de inversión: El inversor minorista no tiene acceso a productos de renta fija con respaldo en activos reales (RWA) seguros y trazables.
+________________________________________
+3. LA SOLUCIÓN PROPUESTA
+Un mercado digital donde las facturas se convierten en Activos Digitales en Stellar.
+1.	Tokenización: Cada factura validada se emite como un token único en la red.
+2.	Propiedad Fraccionada: El valor de la factura se divide en participaciones pequeñas (ej. tokens de $1 USD), permitiendo que cualquier persona invierta desde montos mínimos.
+3.	Liquidación en USDC: Uso de monedas estables para proteger el valor del capital frente a la devaluación local.
+4.	Automatización: Uso de Soroban (Smart Contracts) para la distribución automática de pagos al vencimiento de la factura.
+________________________________________
+4. MODELO DE NEGOCIO Y DISTRIBUCIÓN FINANCIERA
+El modelo se basa en un sistema de incentivos alineados donde todos los participantes obtienen valor. No existen salarios fijos para los validadores externos; operan bajo un esquema de comisión por servicio.
+4.1. Ejemplo Práctico de Distribución
+Escenario: Una factura con valor nominal de $1,000 USD a 90 días. Precio de Venta (Marketplace): $960 USD (Descuento del 4% aplicado por riesgo/tiempo).
+Rol del Participante	Función	Modelo de Ingreso	Monto (Ejemplo)	Momento de Cobro
+Inversor (Fondeador)	Aporta el capital y asume el riesgo financiero.	Rendimiento (Yield)	Ganancia: $40 (4%)	Al vencimiento (Día 90)
+Partner Legal / Anchor	Valida la veracidad de la factura y gestiona la cobranza.	Comisión de Servicio	Tarifa: $10 (1%)	Inmediato (Día 0)
+Plataforma (StellarFlow)	Provee la tecnología, mantenimiento y UI/UX.	Comisión de Protocolo	Tarifa: $10 (1%)	Inmediato (Día 0)
+PyME (Originador)	Vende el activo para obtener liquidez.	Liquidez Neta	Recibe: $940	Inmediato (Día 0)
+
+Nota: La PyME sacrifica un 6% del valor total a cambio de tener el dinero 90 días antes, lo cual es más competitivo que las tasas de usura o préstamos informales.
+________________________________________
+5. ESTRUCTURA OPERATIVA Y LEGAL (Mitigación de Riesgos)
+Para garantizar la viabilidad en el "mundo real" y proteger a los inversores, el proyecto implementa un modelo híbrido Web3-Legal.
+5.1. Cesión de Derechos de Cobro
+No dependemos de la buena voluntad de la PyME para el repago.
+•	Mecanismo: Al subir la factura, la PyME firma digitalmente una Cesión de Derechos de Cobro.
+•	Notificación: Se notifica legalmente al pagador final (la Gran Empresa) que la factura debe ser pagada a una cuenta recaudadora específica, no a la PyME.
+•	Seguridad: Esto elimina el riesgo de que la PyME reciba el dinero y lo desvíe (riesgo de "flight").
+5.2. El Rol del Partner Jurídico (Validator)
+•	Naturaleza: Es un proveedor externo (B2B), no un empleado.
+•	Responsabilidad: Verifica el KYC (Identidad) de la PyME, la validez fiscal de la factura y asegura la notificación de cesión.
+•	Incentivo: Cobra su comisión del 1% únicamente si la transacción se concreta exitosamente.
+5.3. Custodia de Fondos (Trustless Architecture)
+•	Flujo de Fondos: El dinero del pago final (de la Gran Empresa) entra a una cuenta bancaria gestionada por el Anchor/Partner, la cual está vinculada a un Smart Contract de Custodia.
+•	Automatización: En el momento en que los fondos se digitalizan a USDC, el contrato en Soroban ejecuta automáticamente la distribución a las wallets de los inversores (poseedores del token).
+•	Prevención de Fraude: El Partner Legal no puede apropiarse de los fondos arbitrariamente debido a la trazabilidad pública de la blockchain y los contratos de garantía firmados off-chain.
+________________________________________
+6. ARQUITECTURA TÉCNICA (¿Por qué Stellar?)
+La elección de Stellar es estratégica por cuatro pilares fundamentales:
+1.	Asset Issuance Nativo: Stellar permite crear la representación digital de la factura (Token RWA) sin necesidad de contratos complejos y propensos a errores, usando estándares nativos.
+2.	Costos de Transacción: Las tarifas de gas (fees) son de fracciones de centavo ($0.00001 XLM). Esto hace viable tokenizar facturas pequeñas y pagar rendimientos a micro-inversores sin que las comisiones se coman la ganancia.
+3.	Soroban (Smart Contracts): Necesario para la lógica de "Split de Pagos" (dividir el dinero entre Inversor, Partner y Plataforma automáticamente) y para gestionar las fechas de vencimiento.
+4.	Integración USDC: La liquidez y confianza de USDC como activo nativo en la red facilita la entrada y salida de capital hacia el sistema bancario tradicional (Ramp On/Off).
+________________________________________
+7. HOJA DE RUTA (Roadmap - Hackathon)
+El objetivo para el cierre del Ideatón (31 de Diciembre) es presentar la prueba de concepto y validación del modelo.
+•	Fase 1: Diseño y Arquitectura (Completado): Definición del modelo económico y flujos de usuario.
+•	Fase 2: Prototipado (En Proceso): Desarrollo de Mockups en Figma mostrando el Dashboard de la PyME y del Inversor.
+•	Fase 3: Smart Contract Logic: Definición de la estructura de datos en Soroban para la emisión de la factura.
+•	Fase 4: Pitch & Video: Presentación del caso de uso enfocado en el impacto económico para LATAM.
+
+slogan
+El más potente para jurado y PyMEs es: “Codo a codo, liquidez global.” Porque refleja el espíritu de unión (“codo a codo”), la solución concreta (liquidez) y el alcance internacional (global).
