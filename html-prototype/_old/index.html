@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CodoChain - Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<!-- Prefetch pages for faster navigation -->
+<link rel="prefetch" href="marketplace.html"/>
+<link rel="prefetch" href="inversiones.html"/>
+<link rel="prefetch" href="billetera.html"/>
+<link rel="prefetch" href="configuracion.html"/>
+<link rel="prefetch" href="ayuda.html"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+        /* Smooth page transitions */
+        body {
+            opacity: 1;
+            transition: opacity 0.15s ease-in-out;
+        }
+        body.page-transitioning {
+            opacity: 0;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white antialiased">
+<div class="flex min-h-screen w-full flex-row overflow-hidden">
+<!-- Side Navigation -->
+<aside class="hidden w-64 flex-col border-r border-[#dbe0e6] bg-white dark:bg-[#1a202c] dark:border-[#2d3748] lg:flex">
+<div class="flex h-full flex-col justify-between p-4">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-3 px-2 py-3 mb-4 pb-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border border-[#dbe0e6]" data-alt="Minimalist abstract blue geometric logo" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBFsskC9Ga7BclPfApYT7pt4oUpIqJaNB-42OVVcmuZFvhrElun4kJTqnNnV5KFrYuQgtCRKHROQyVYOiE-rVuGrSov1fL8FbBJ6EZzhaymcYv4MF69Ob_VLOIgp7LTsomMEuHxfnDRrMegxjTZU_dH57cmEDbDBUTInQWDp59xE2L_zfQe2eg1tr6anjsSt1q_AVeJPz4DOPACZU6cwPUPMw4w2rnhEgnocAvyTCMI-21rJmSybBO-AmmHs1fSljSXpkIWuSiaHdr6");'></div>
+<div class="flex flex-col">
+<h1 class="text-[#111418] dark:text-white text-base font-bold leading-normal">CodoChain</h1>
+<p class="text-[#617589] dark:text-gray-400 text-xs font-normal leading-normal">Marketplace de Factoring</p>
+</div>
+</div>
+<!-- Profile Indicator in Sidebar -->
+<div id="sidebarProfileBadge" class="mb-4 px-2"></div>
+<div class="flex flex-col gap-1 mt-4">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary" href="#">
+<span class="material-symbols-outlined fill-1">dashboard</span>
+<span class="text-sm font-medium leading-normal">Resumen</span>
+</a>
+<!-- Dynamic Menu Based on Profile -->
+<div id="pymeMenu" style="display: flex; flex-direction: column; gap: 0.25rem;">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="text-sm font-medium leading-normal">Mis Facturas</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="#">
+<span class="material-symbols-outlined">upload</span>
+<span class="text-sm font-medium leading-normal">Tokenizar Factura</span>
+</a>
+</div>
+<div id="investorMenu" style="display: none; flex-direction: column; gap: 0.25rem;">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="marketplace.html">
+<span class="material-symbols-outlined">store</span>
+<span class="text-sm font-medium leading-normal">Marketplace</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="inversiones.html">
+<span class="material-symbols-outlined">trending_up</span>
+<span class="text-sm font-medium leading-normal">Mis Inversiones</span>
+</a>
+</div>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="billetera.html">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="text-sm font-medium leading-normal">Billetera</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="configuracion.html">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium leading-normal">Configuración</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="ayuda.html">
+<span class="material-symbols-outlined">help</span>
+<span class="text-sm font-medium leading-normal">Ayuda</span>
+</a>
+</div>
+</div>
+<div class="flex items-center gap-3 px-3 py-4 border-t border-[#dbe0e6] dark:border-[#2d3748]">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="Portrait of a business person" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAFdJC5S6IjBrSXvoyD2erBm2ZZwJZ_GPY3a8_QF39jeTlFjEZkprrT_qdPYpY5St3AH8BGRndJaZS_gC_1uTJ0QkaaQVsIFJJ5Zed-f3zJ6524O2uNj7fy1vM0K30uGNt1FDKMu2cnkMOp1OsgyhmoNRXBORGe6Mbt7QTKEgXQdzXdC2hpjQ839eRGNmNNeQvE7K6d2VozGyjA6iXuP1K2f_64GdW_NojdNYTaSdc5KCDkCUHNPkb9DwhkQ23zPlwwa1LwMNKFH7q5");'></div>
+<div class="flex flex-col overflow-hidden">
+<p id="userCompanyName" class="text-[#111418] dark:text-white text-sm font-medium truncate">Usuario</p>
+<p id="userEmailDisplay" class="text-[#617589] dark:text-gray-400 text-xs truncate">wallet@codochain.com</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col h-screen overflow-y-auto">
+<!-- Header Mobile -->
+<div class="lg:hidden flex items-center justify-between p-4 bg-white dark:bg-[#1a202c] border-b border-[#dbe0e6] dark:border-[#2d3748]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#111418] dark:text-white">menu</span>
+<span class="text-lg font-bold text-[#111418] dark:text-white">CodoChain</span>
+</div>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8" data-alt="User avatar small" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCfVqdmL_cK37NT4tUQAm1Tx_LNlH94lSqQcbbkq3kVJSvadOK4u114Q5AHt-IA8fR2THxYmNrgWYVLX1RPM2aWxNEviV8ITjDiN1BPC8w_xeaDR1rbFk9WTbaiwr5ISfMvD6p1_m345kdiiXcGMxYBYxdd4wWtXkddwRkOC2XPnFIpbXn0Y8ZKuW86n6rHoW-0GvPSICRaPto7nOIcWbcjEparv0UZFOIpDgVp1wjZDq-fTdFotvdYzh2IwmiqO2syd9ID75Qjul3n");'></div>
+</div>
+<div class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+<!-- Page Heading & Actions -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+<div class="flex-1">
+<h2 class="text-[#111418] dark:text-white text-2xl md:text-3xl font-bold leading-tight tracking-tight mb-3">Resumen Financiero</h2>
+<!-- Profile Badge - Más visible -->
+<div class="mb-3">
+<span id="profileBadge" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold border-2 shadow-md"></span>
+</div>
+<p id="greetingText" class="text-[#617589] dark:text-gray-400 text-sm md:text-base">Hola, aquí está tu actividad reciente.</p>
+</div>
+<div class="flex gap-3">
+<button id="profileToggleBtn" class="flex items-center gap-2 bg-white dark:bg-[#1a202c] border border-[#dbe0e6] dark:border-[#2d3748] hover:bg-gray-50 dark:hover:bg-[#222a36] text-[#111418] dark:text-white px-4 py-2.5 rounded-lg transition-all font-medium text-sm">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+<span id="profileToggleText">Cambiar Perfil</span>
+</button>
+<button id="actionButton" class="flex items-center gap-2 bg-primary hover:bg-blue-600 text-white px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all font-medium text-sm">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span id="actionButtonText">Subir Factura</span>
+</button>
+</div>
+</div>
+
+<!-- Profile Info Banner -->
+<div id="profileInfoBanner" class="mb-6 rounded-xl border p-4 bg-gradient-to-r"></div>
+<!-- KPI Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+<!-- Card 1 -->
+<div class="flex flex-col gap-2 rounded-xl bg-white dark:bg-[#1a202c] p-6 border border-[#dbe0e6] dark:border-[#2d3748] shadow-sm">
+<div class="flex items-center justify-between">
+<p class="text-[#617589] dark:text-gray-400 text-sm font-medium">Liquidez Total</p>
+<span class="material-symbols-outlined text-primary bg-primary/10 p-1.5 rounded-md text-[20px]">account_balance</span>
+</div>
+<div class="flex items-end gap-2 mt-2">
+<p class="text-[#111418] dark:text-white text-2xl font-bold leading-tight">$125,000.00</p>
+<span class="text-xs text-[#617589] dark:text-gray-500 mb-1">USD</span>
+</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[#078838] text-[16px]">trending_up</span>
+<p class="text-[#078838] text-xs font-medium">+5.2% vs mes anterior</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col gap-2 rounded-xl bg-white dark:bg-[#1a202c] p-6 border border-[#dbe0e6] dark:border-[#2d3748] shadow-sm">
+<div class="flex items-center justify-between">
+<p class="text-[#617589] dark:text-gray-400 text-sm font-medium">Facturas Activas</p>
+<span class="material-symbols-outlined text-orange-500 bg-orange-50 p-1.5 rounded-md text-[20px]">receipt</span>
+</div>
+<div class="flex items-end gap-2 mt-2">
+<p class="text-[#111418] dark:text-white text-2xl font-bold leading-tight">12</p>
+<span class="text-xs text-[#617589] dark:text-gray-500 mb-1">Documentos</span>
+</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[#617589] text-[16px]">horizontal_rule</span>
+<p class="text-[#617589] text-xs font-medium">Sin cambios</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex flex-col gap-2 rounded-xl bg-white dark:bg-[#1a202c] p-6 border border-[#dbe0e6] dark:border-[#2d3748] shadow-sm">
+<div class="flex items-center justify-between">
+<p class="text-[#617589] dark:text-gray-400 text-sm font-medium">Facturas Tokenizadas</p>
+<span class="material-symbols-outlined text-purple-500 bg-purple-50 p-1.5 rounded-md text-[20px]">hourglass_top</span>
+</div>
+<div class="flex items-end gap-2 mt-2">
+<p class="text-[#111418] dark:text-white text-2xl font-bold leading-tight">2</p>
+<span class="text-xs text-[#617589] dark:text-gray-500 mb-1">En proceso</span>
+</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[#078838] text-[16px]">arrow_upward</span>
+<p class="text-[#078838] text-xs font-medium">+1 nueva hoy</p>
+</div>
+</div>
+</div>
+<!-- Main Grid: Chart & Table -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+<!-- Chart Section -->
+<div class="col-span-1 xl:col-span-1 flex flex-col rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#1a202c] shadow-sm p-6">
+<div class="flex flex-col gap-1 mb-6">
+<h3 class="text-[#111418] dark:text-white text-lg font-bold">Historial de Liquidez</h3>
+<p class="text-[#617589] dark:text-gray-400 text-sm">Últimos 6 meses en Stellar</p>
+</div>
+<div class="flex flex-col gap-1 mb-6">
+<p class="text-[#111418] dark:text-white text-3xl font-bold tracking-tight">$450,000</p>
+<div class="flex items-center gap-1 text-sm">
+<span class="text-[#078838] font-medium">+12%</span>
+<span class="text-[#617589] dark:text-gray-400">vs periodo anterior</span>
+</div>
+</div>
+<div class="relative h-48 w-full mt-auto">
+<!-- Simple CSS Chart Representation using Flexbox columns for bars -->
+<div class="flex items-end justify-between h-full w-full gap-2 pt-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-blue-100 dark:bg-blue-900/30 rounded-t-sm h-[40%] group-hover:bg-primary transition-colors relative"></div>
+<span class="text-xs font-medium text-[#617589] dark:text-gray-400">Jun</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-blue-100 dark:bg-blue-900/30 rounded-t-sm h-[55%] group-hover:bg-primary transition-colors relative"></div>
+<span class="text-xs font-medium text-[#617589] dark:text-gray-400">Jul</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-blue-100 dark:bg-blue-900/30 rounded-t-sm h-[35%] group-hover:bg-primary transition-colors relative"></div>
+<span class="text-xs font-medium text-[#617589] dark:text-gray-400">Ago</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-blue-100 dark:bg-blue-900/30 rounded-t-sm h-[70%] group-hover:bg-primary transition-colors relative"></div>
+<span class="text-xs font-medium text-[#617589] dark:text-gray-400">Sep</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-blue-100 dark:bg-blue-900/30 rounded-t-sm h-[60%] group-hover:bg-primary transition-colors relative"></div>
+<span class="text-xs font-medium text-[#617589] dark:text-gray-400">Oct</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-primary/80 dark:bg-primary rounded-t-sm h-[85%] relative"></div>
+<span class="text-xs font-bold text-[#111418] dark:text-white">Nov</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Table Section -->
+<div class="col-span-1 xl:col-span-2 flex flex-col rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#1a202c] shadow-sm overflow-hidden">
+<div class="flex items-center justify-between p-6 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+<h3 class="text-[#111418] dark:text-white text-lg font-bold">Actividad Reciente</h3>
+<button class="text-sm font-medium text-primary hover:text-blue-700 dark:hover:text-blue-400">Ver todas</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-gray-50 dark:bg-[#222a36] border-b border-[#dbe0e6] dark:border-[#2d3748]">
+<th class="px-6 py-4 text-xs font-semibold text-[#617589] dark:text-gray-400 uppercase tracking-wider">ID</th>
+<th class="px-6 py-4 text-xs font-semibold text-[#617589] dark:text-gray-400 uppercase tracking-wider">Empresa Deudora</th>
+<th class="px-6 py-4 text-xs font-semibold text-[#617589] dark:text-gray-400 uppercase tracking-wider">Monto</th>
+<th class="px-6 py-4 text-xs font-semibold text-[#617589] dark:text-gray-400 uppercase tracking-wider">Vencimiento</th>
+<th class="px-6 py-4 text-xs font-semibold text-[#617589] dark:text-gray-400 uppercase tracking-wider text-right">Estado</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#dbe0e6] dark:divide-[#2d3748]">
+<tr class="group hover:bg-gray-50 dark:hover:bg-[#222a36] transition-colors">
+<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#111418] dark:text-white">#INV-001</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-gray-300 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xs font-bold text-gray-500">WM</div>
+                                            Walmart México
+                                        </td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-white font-medium">$50,000</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#617589] dark:text-gray-400">30/11/2023</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800">
+<span class="w-1.5 h-1.5 rounded-full bg-green-600 dark:bg-green-400"></span>
+                                                Vendida
+                                            </span>
+</td>
+</tr>
+<tr class="group hover:bg-gray-50 dark:hover:bg-[#222a36] transition-colors">
+<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#111418] dark:text-white">#INV-002</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-gray-300 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center text-xs font-bold text-pink-600">LV</div>
+                                            Liverpool
+                                        </td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-white font-medium">$22,000</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#617589] dark:text-gray-400">15/12/2023</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+                                                Tokenizada
+                                            </span>
+</td>
+</tr>
+<tr class="group hover:bg-gray-50 dark:hover:bg-[#222a36] transition-colors">
+<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#111418] dark:text-white">#INV-003</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-gray-300 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-xs font-bold text-red-600">SO</div>
+                                            Soriana
+                                        </td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-white font-medium">$10,000</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#617589] dark:text-gray-400">01/01/2024</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-800">
+<span class="w-1.5 h-1.5 rounded-full bg-yellow-600 dark:bg-yellow-400"></span>
+                                                Pendiente
+                                            </span>
+</td>
+</tr>
+<tr class="group hover:bg-gray-50 dark:hover:bg-[#222a36] transition-colors">
+<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#111418] dark:text-white">#INV-004</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-gray-300 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xs font-bold text-gray-500">OX</div>
+                                            Oxxo SA de CV
+                                        </td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#111418] dark:text-white font-medium">$15,420</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-[#617589] dark:text-gray-400">05/01/2024</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300 border border-gray-200 dark:border-gray-600">
+<span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                                                Borrador
+                                            </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 border-t border-[#dbe0e6] dark:border-[#2d3748] bg-gray-50/50 dark:bg-[#1f2834]">
+<div class="flex items-center justify-center text-sm text-[#617589] dark:text-gray-400 gap-2 cursor-pointer hover:text-primary transition-colors">
+<span>Ver historial completo</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body>
+<script>
+        // Sistema de perfiles
+        let currentProfile = localStorage.getItem('userProfile') || 'pyme'; // 'pyme' o 'investor'
+        
+        // Función para cambiar perfil
+        function toggleProfile() {
+            currentProfile = currentProfile === 'pyme' ? 'investor' : 'pyme';
+            localStorage.setItem('userProfile', currentProfile);
+            updateProfileUI();
+        }
+        
+        // Función para actualizar UI según perfil
+        function updateProfileUI() {
+            const profileBadge = document.getElementById('profileBadge');
+            const profileInfoBanner = document.getElementById('profileInfoBanner');
+            const actionButton = document.getElementById('actionButton');
+            const actionButtonText = document.getElementById('actionButtonText');
+            const profileToggleText = document.getElementById('profileToggleText');
+            const pymeMenu = document.getElementById('pymeMenu');
+            const investorMenu = document.getElementById('investorMenu');
+            
+            const sidebarProfileBadge = document.getElementById('sidebarProfileBadge');
+            
+            if (currentProfile === 'pyme') {
+                // Perfil PyME (Vendedor)
+                profileBadge.innerHTML = `
+                    <span class="material-symbols-outlined text-[18px]">storefront</span>
+                    <span>Modo Vendedor (PyME)</span>
+                `;
+                profileBadge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-blue-500 text-white border-2 border-blue-600 dark:border-blue-400 shadow-sm';
+                
+                if (sidebarProfileBadge) {
+                    sidebarProfileBadge.innerHTML = `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-500 text-white">
+                            <span class="material-symbols-outlined text-[20px]">storefront</span>
+                            <div class="flex-1">
+                                <p class="text-xs font-semibold">MODO VENDEDOR</p>
+                                <p class="text-xs opacity-90">PyME - Tokenizar Facturas</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                profileInfoBanner.className = 'mb-6 rounded-xl border border-blue-200 dark:border-blue-800 p-4 bg-gradient-to-r from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/10';
+                profileInfoBanner.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[24px]">info</span>
+                        <div class="flex-1">
+                            <h4 class="text-blue-900 dark:text-blue-200 font-semibold text-sm mb-1">Perfil: Vendedor (PyME)</h4>
+                            <p class="text-blue-800 dark:text-blue-300 text-xs leading-relaxed">
+                                Como PyME, puedes <strong>tokenizar tus facturas por cobrar</strong> para obtener liquidez inmediata. 
+                                Sube tus facturas y ofrécelas en el marketplace para que inversores las financien.
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                actionButton.className = 'flex items-center gap-2 bg-primary hover:bg-blue-600 text-white px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all font-medium text-sm';
+                actionButtonText.textContent = 'Subir Factura';
+                actionButton.innerHTML = '<span class="material-symbols-outlined text-[20px]">upload</span><span>Subir Factura</span>';
+                
+                profileToggleText.textContent = 'Cambiar a Inversor';
+                
+                // Mostrar menú PyME, ocultar menú Inversor
+                if (pymeMenu) pymeMenu.style.display = 'flex';
+                if (investorMenu) investorMenu.style.display = 'none';
+                
+            } else {
+                // Perfil Inversor (Comprador)
+                profileBadge.innerHTML = `
+                    <span class="material-symbols-outlined text-[18px]">trending_up</span>
+                    <span>Modo Inversor (Comprador)</span>
+                `;
+                profileBadge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-green-600 text-white border-2 border-green-700 dark:border-green-500 shadow-sm';
+                
+                if (sidebarProfileBadge) {
+                    sidebarProfileBadge.innerHTML = `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-green-600 text-white">
+                            <span class="material-symbols-outlined text-[20px]">trending_up</span>
+                            <div class="flex-1">
+                                <p class="text-xs font-semibold">MODO INVERSOR</p>
+                                <p class="text-xs opacity-90">Comprador - Invertir en Facturas</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                profileInfoBanner.className = 'mb-6 rounded-xl border border-green-200 dark:border-green-800 p-4 bg-gradient-to-r from-green-50 to-green-100/50 dark:from-green-900/20 dark:to-green-800/10';
+                profileInfoBanner.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-green-600 dark:text-green-400 text-[24px]">info</span>
+                        <div class="flex-1">
+                            <h4 class="text-green-900 dark:text-green-200 font-semibold text-sm mb-1">Perfil: Inversor (Comprador)</h4>
+                            <p class="text-green-800 dark:text-green-300 text-xs leading-relaxed">
+                                Como Inversor, puedes <strong>comprar facturas tokenizadas</strong> en el marketplace y obtener rendimientos al vencimiento. 
+                                Explora oportunidades de inversión con respaldo en activos reales.
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                actionButton.className = 'flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all font-medium text-sm';
+                actionButtonText.textContent = 'Explorar Marketplace';
+                actionButton.innerHTML = '<span class="material-symbols-outlined text-[20px]">store</span><span>Explorar Marketplace</span>';
+                
+                profileToggleText.textContent = 'Cambiar a PyME';
+                
+                // Mostrar menú Inversor, ocultar menú PyME
+                if (pymeMenu) pymeMenu.style.display = 'none';
+                if (investorMenu) investorMenu.style.display = 'flex';
+            }
+        }
+        
+        // Cargar datos del usuario al iniciar
+        window.addEventListener('DOMContentLoaded', function() {
+            const guestMode = localStorage.getItem('guestMode') === 'true';
+            const walletAddress = localStorage.getItem('walletAddress');
+            const userFullName = localStorage.getItem('userFullName');
+            const userEmail = localStorage.getItem('userEmail');
+            const userCompany = localStorage.getItem('userCompany');
+            
+            // Restaurar perfil guardado o usar default
+            currentProfile = localStorage.getItem('userProfile') || 'pyme';
+            
+            // Actualizar información del usuario en el sidebar
+            const userCompanyNameEl = document.getElementById('userCompanyName');
+            const userEmailDisplayEl = document.getElementById('userEmailDisplay');
+            const greetingTextEl = document.getElementById('greetingText');
+            const profileToggleBtn = document.getElementById('profileToggleBtn');
+            
+            if (guestMode) {
+                // Modo invitado
+                userCompanyNameEl.textContent = userCompany || userFullName || 'Usuario Invitado';
+                userEmailDisplayEl.textContent = userEmail || 'Modo Exploración';
+                greetingTextEl.textContent = 'Hola, estás explorando en modo invitado. Conecta tu wallet para operar.';
+            } else if (walletAddress && walletAddress !== 'GUEST_MODE') {
+                // Usuario con wallet conectada
+                userCompanyNameEl.textContent = userCompany || userFullName || 'Usuario';
+                userEmailDisplayEl.textContent = userEmail || walletAddress.substring(0, 8) + '...' + walletAddress.substring(walletAddress.length - 4);
+                greetingTextEl.textContent = `Hola${userFullName ? ', ' + userFullName : ''}. Aquí está tu actividad reciente.`;
+            } else {
+                // Fallback
+                userCompanyNameEl.textContent = 'Usuario';
+                userEmailDisplayEl.textContent = 'Conecta tu wallet';
+                greetingTextEl.textContent = 'Hola, conecta tu wallet Stellar para comenzar.';
+            }
+            
+            // Configurar evento para cambiar perfil
+            if (profileToggleBtn) {
+                profileToggleBtn.addEventListener('click', toggleProfile);
+            }
+            
+            // Actualizar UI según perfil
+            updateProfileUI();
+            
+            // Mostrar banner de modo invitado si aplica
+            if (guestMode) {
+                const banner = document.createElement('div');
+                banner.className = 'bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4 mb-6';
+                banner.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="material-symbols-outlined text-yellow-400 mr-3">info</span>
+                        <div>
+                            <p class="text-yellow-800 dark:text-yellow-200 text-sm font-medium">Modo de Exploración</p>
+                            <p class="text-yellow-700 dark:text-yellow-300 text-xs mt-1">Estás viendo datos de ejemplo. Conecta tu wallet Stellar para acceder a funcionalidades reales.</p>
+                        </div>
+                    </div>
+                `;
+                const mainContent = document.querySelector('.flex-1.p-4');
+                if (mainContent) {
+                    mainContent.insertBefore(banner, mainContent.firstChild);
+                }
+            }
+        });
+
+        // Smooth page transitions
+        const navLinks = document.querySelectorAll('a[href$=".html"]');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href && href !== '#') {
+                    e.preventDefault();
+                    document.body.classList.add('page-transitioning');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 150);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

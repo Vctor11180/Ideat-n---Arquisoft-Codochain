@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CodoChain - Ayuda</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="prefetch" href="index.html"/>
+<link rel="prefetch" href="marketplace.html"/>
+<link rel="prefetch" href="inversiones.html"/>
+<link rel="prefetch" href="billetera.html"/>
+<link rel="prefetch" href="configuracion.html"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+        body {
+            opacity: 1;
+            transition: opacity 0.15s ease-in-out;
+        }
+        body.page-transitioning {
+            opacity: 0;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white antialiased">
+<div class="flex min-h-screen w-full flex-row overflow-hidden">
+<!-- Side Navigation -->
+<aside class="hidden w-64 flex-col border-r border-[#dbe0e6] bg-white dark:bg-[#1a202c] dark:border-[#2d3748] lg:flex">
+<div class="flex h-full flex-col justify-between p-4">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-3 px-2 py-3 mb-4 pb-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border border-[#dbe0e6]"></div>
+<div class="flex flex-col">
+<h1 class="text-[#111418] dark:text-white text-base font-bold leading-normal">CodoChain</h1>
+<p class="text-[#617589] dark:text-gray-400 text-xs font-normal leading-normal">Marketplace de Factoring</p>
+</div>
+</div>
+<div id="sidebarProfileBadge" class="mb-4 px-2"></div>
+<div class="flex flex-col gap-1 mt-4">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="index.html">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium leading-normal">Resumen</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="marketplace.html">
+<span class="material-symbols-outlined">store</span>
+<span class="text-sm font-medium leading-normal">Marketplace</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="inversiones.html">
+<span class="material-symbols-outlined">trending_up</span>
+<span class="text-sm font-medium leading-normal">Mis Inversiones</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="billetera.html">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="text-sm font-medium leading-normal">Billetera</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="configuracion.html">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium leading-normal">Configuración</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary" href="ayuda.html">
+<span class="material-symbols-outlined fill-1">help</span>
+<span class="text-sm font-medium leading-normal">Ayuda</span>
+</a>
+</div>
+</div>
+<div class="flex items-center gap-3 px-3 py-4 border-t border-[#dbe0e6] dark:border-[#2d3748]">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10"></div>
+<div class="flex flex-col overflow-hidden">
+<p id="userCompanyName" class="text-[#111418] dark:text-white text-sm font-medium truncate">Usuario</p>
+<p id="userEmailDisplay" class="text-[#617589] dark:text-gray-400 text-xs truncate">wallet@codochain.com</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col h-screen overflow-y-auto">
+<div class="lg:hidden flex items-center justify-between p-4 bg-white dark:bg-[#1a202c] border-b border-[#dbe0e6] dark:border-[#2d3748]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#111418] dark:text-white">menu</span>
+<span class="text-lg font-bold text-[#111418] dark:text-white">CodoChain</span>
+</div>
+</div>
+<div class="flex-1 p-4 md:p-8 max-w-4xl mx-auto w-full">
+<!-- Header -->
+<div class="mb-6">
+<h2 class="text-[#111418] dark:text-white text-2xl md:text-3xl font-bold leading-tight tracking-tight mb-2">Centro de Ayuda</h2>
+<p class="text-[#617589] dark:text-gray-400 text-sm md:text-base">Encuentra respuestas a tus preguntas</p>
+</div>
+
+<!-- FAQ Section -->
+<div class="space-y-4 mb-6">
+<div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+<h3 class="text-lg font-bold text-[#111418] dark:text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">help</span>
+¿Qué es CodoChain?
+</h3>
+<p class="text-sm text-[#617589] dark:text-gray-400 leading-relaxed">
+CodoChain es un marketplace de factoring tokenizado sobre la red Stellar que permite a las PyMEs tokenizar sus facturas por cobrar para obtener liquidez inmediata, y a los inversores financiar estas facturas con rendimientos atractivos.
+</p>
+</div>
+
+<div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+<h3 class="text-lg font-bold text-[#111418] dark:text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">account_balance_wallet</span>
+¿Cómo conecto mi wallet Stellar?
+</h3>
+<p class="text-sm text-[#617589] dark:text-gray-400 leading-relaxed">
+Para conectar tu wallet, necesitas tener instalada Freighter Wallet u otra wallet compatible con Stellar. Haz clic en "Conectar Wallet" y autoriza la conexión desde tu wallet.
+</p>
+</div>
+
+<div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+<h3 class="text-lg font-bold text-[#111418] dark:text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">storefront</span>
+¿Cómo tokenizo una factura?
+</h3>
+<p class="text-sm text-[#617589] dark:text-gray-400 leading-relaxed">
+En modo PyME, ve a "Tokenizar Factura" y sube tu factura. Después de la validación, tu factura estará disponible en el marketplace para que los inversores la financien.
+</p>
+</div>
+
+<div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+<h3 class="text-lg font-bold text-[#111418] dark:text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">trending_up</span>
+¿Cómo invierto en facturas?
+</h3>
+<p class="text-sm text-[#617589] dark:text-gray-400 leading-relaxed">
+En modo Inversor, explora el Marketplace para ver facturas disponibles. Selecciona una factura y haz clic en "Invertir Ahora". El rendimiento se pagará automáticamente al vencimiento.
+</p>
+</div>
+</div>
+
+<!-- Contact Support -->
+<div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+<h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">¿Necesitas más ayuda?</h3>
+<p class="text-sm text-[#617589] dark:text-gray-400 mb-4">Nuestro equipo de soporte está listo para ayudarte.</p>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-blue-600 text-white rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+Contactar Soporte
+</button>
+<button class="flex items-center gap-2 px-4 py-2.5 border border-[#dbe0e6] dark:border-[#2d3748] hover:bg-gray-50 dark:hover:bg-gray-800 text-[#111418] dark:text-white rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined text-[18px]">description</span>
+Documentación
+</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script src="sidebar-profile.js"></script>
+<script>
+    // Smooth page transitions
+    document.addEventListener('DOMContentLoaded', function() {
+        document.body.classList.remove('page-transitioning');
+        const navLinks = document.querySelectorAll('a[href$=".html"]');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href && href !== '#') {
+                    e.preventDefault();
+                    document.body.classList.add('page-transitioning');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 150);
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>
+

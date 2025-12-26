@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CodoChain - Conectar Wallet</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "primary-dark": "#1a6bbd",
+                        "fintech-green": "#10B981",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#101922",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a2632",
+                        "text-main": "#111418",
+                        "text-sub": "#617589",
+                        "border-light": "#dbe0e6",
+                        "border-dark": "#2a3b4d",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <script>
+        // Cerrar modal de preview
+        function closeGuestPreview() {
+            const modal = document.getElementById('guestPreviewModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Conectar wallet Stellar
+        async function connectWallet() {
+            // Cerrar modal si está abierto
+            closeGuestPreview();
+            try {
+                // Aquí integrarías con Freighter u otro wallet connector de Stellar
+                if (typeof window.freighterApi !== 'undefined') {
+                    const isConnected = await window.freighterApi.isConnected();
+                    if (!isConnected) {
+                        await window.freighterApi.connect();
+                    }
+                    const publicKey = await window.freighterApi.getPublicKey();
+                    console.log('Wallet conectada:', publicKey);
+                    
+                    // Guardar la dirección de wallet
+                    localStorage.setItem('walletAddress', publicKey);
+                    localStorage.setItem('guestMode', 'false');
+                    
+                    // Redirigir directamente al dashboard - el registro es opcional
+                    window.location.href = 'index.html';
+                } else {
+                    alert('Por favor, instala Freighter Wallet para continuar.\nhttps://freighter.app');
+                }
+            } catch (error) {
+                console.error('Error conectando wallet:', error);
+                alert('Error al conectar la wallet. Por favor, intenta nuevamente.');
+            }
+        }
+
+        // Manejar submit del formulario
+        function handleWalletConnection(event) {
+            event.preventDefault();
+            connectWallet();
+        }
+
+        // Mostrar preview del formulario de registro
+        function handleGuestAccess() {
+            // Crear modal de preview
+            const modal = document.createElement('div');
+            modal.id = 'guestPreviewModal';
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-surface-dark rounded-xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                    <div class="sticky top-0 bg-white dark:bg-surface-dark border-b border-border-light dark:border-border-dark px-6 py-4 flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-text-main dark:text-white">Vista Previa del Registro</h3>
+                        <button onclick="closeGuestPreview()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                                <span class="material-symbols-outlined text-[18px] align-middle">info</span>
+                                Modo de exploración: Podrás navegar la plataforma con datos de ejemplo. Para operar con tu wallet, conéctala más adelante.
+                            </p>
+                        </div>
+                        
+                        <!-- Preview con datos aleatorios -->
+                        <div class="space-y-4" id="randomDataPreview">
+                            <div>
+                                <label class="block text-sm font-medium text-text-main dark:text-gray-200 mb-1.5">Usuario Invitado</label>
+                                <input id="guestName" class="w-full h-12 rounded-lg border border-border-light dark:border-border-dark bg-gray-50 dark:bg-surface-dark/50 text-text-sub dark:text-gray-400 px-4" type="text" readonly/>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-text-main dark:text-gray-200 mb-1.5">Empresa</label>
+                                <input id="guestCompany" class="w-full h-12 rounded-lg border border-border-light dark:border-border-dark bg-gray-50 dark:bg-surface-dark/50 text-text-sub dark:text-gray-400 px-4" type="text" readonly/>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-text-main dark:text-gray-200 mb-1.5">País</label>
+                                <input id="guestCountry" class="w-full h-12 rounded-lg border border-border-light dark:border-border-dark bg-gray-50 dark:bg-surface-dark/50 text-text-sub dark:text-gray-400 px-4" type="text" readonly/>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-text-main dark:text-gray-200 mb-1.5">Email</label>
+                                <input id="guestEmail" class="w-full h-12 rounded-lg border border-border-light dark:border-border-dark bg-gray-50 dark:bg-surface-dark/50 text-text-sub dark:text-gray-400 px-4" type="text" readonly/>
+                            </div>
+
+                            <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
+                                <p class="text-xs text-yellow-800 dark:text-yellow-200">
+                                    <span class="material-symbols-outlined text-[16px] align-middle">info</span>
+                                    Estos son datos aleatorios para explorar. El registro completo (KYC) es opcional y solo necesario para operaciones reales.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-border-light dark:border-border-dark flex gap-3">
+                            <button onclick="closeGuestPreview(); enterAsGuest();" class="flex-1 h-12 flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20 transition-all">
+                                <span class="material-symbols-outlined text-[20px]">explore</span>
+                                Explorar Plataforma
+                            </button>
+                            <button onclick="closeGuestPreview(); connectWallet();" class="flex-1 h-12 flex items-center justify-center gap-2 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 text-text-main dark:text-white rounded-lg font-medium text-sm transition-all">
+                                <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                                Conectar Wallet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Generar y mostrar datos aleatorios
+            const randomDataForPreview = generateRandomData();
+            document.getElementById('guestName').value = randomDataForPreview.name;
+            document.getElementById('guestCompany').value = randomDataForPreview.company;
+            document.getElementById('guestCountry').value = randomDataForPreview.country;
+            document.getElementById('guestEmail').value = randomDataForPreview.email;
+            
+            // Guardar datos aleatorios para modo invitado
+            localStorage.setItem('guestMode', 'true');
+            localStorage.setItem('guestData', JSON.stringify(randomDataForPreview));
+            
+            // Cerrar modal al hacer clic fuera
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeGuestPreview();
+                }
+            });
+        }
+
+        // Entrar como invitado con datos aleatorios
+        function enterAsGuest() {
+            const guestData = JSON.parse(localStorage.getItem('guestData') || '{}');
+            console.log('Entrando como invitado con datos:', guestData);
+            
+            // Guardar flag de modo invitado
+            localStorage.setItem('guestMode', 'true');
+            localStorage.setItem('walletAddress', 'GUEST_MODE');
+            
+            // Guardar datos aleatorios en localStorage para usar en el dashboard
+            if (guestData.name) localStorage.setItem('userFullName', guestData.name);
+            if (guestData.email) localStorage.setItem('userEmail', guestData.email);
+            if (guestData.company) localStorage.setItem('userCompany', guestData.company);
+            
+            // Redirigir al dashboard en modo invitado
+            window.location.href = 'index.html?mode=guest';
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-text-main dark:text-white antialiased transition-colors duration-200">
+<div class="flex min-h-screen w-full overflow-hidden">
+<!-- Left Panel: Brand & Visuals (Hidden on mobile, visible on lg screens) -->
+<div class="hidden lg:flex relative w-1/2 bg-primary flex-col justify-between p-12 overflow-hidden">
+<!-- Background Image with Overlay -->
+<div class="absolute inset-0 z-0">
+<img alt="Abstract network connections and blockchain nodes visualization in blue tones" class="h-full w-full object-cover opacity-40 mix-blend-overlay" data-alt="Abstract network connections and blockchain nodes visualization in blue tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBR3V5nJu9w53KS0xaElv-mgRdHc0P0e4AU6nQecCWwcKdYWr4Rla28NhKs5m_BukHj7AyjlDvlJdaG76UdHj0hB7b3S21IxP-5HThOX4ZW5OcQHQDWpAlzkOl9RzMAZ39OpIYDAvpSlswy7SNzZpo0Qxoqc8SyWHvhuCufTwTSmdhR_3_wSwwyXzBnHZU1yMdYm1kcNautpyekI0uphoH_cIstLKKqk_OZVK9BwJjBDxch4LOfDjGiSEQHGLsOZDH5Q_4spa1jy1a8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 to-primary/40 mix-blend-multiply"></div>
+</div>
+<!-- Brand Content -->
+<div class="relative z-10 flex items-center gap-3">
+<div class="flex size-10 items-center justify-center rounded-lg bg-white/20 backdrop-blur-sm text-white">
+<span class="material-symbols-outlined text-[24px]">account_balance</span>
+</div>
+<h2 class="text-white text-2xl font-bold tracking-tight">CodoChain</h2>
+</div>
+<div class="relative z-10 max-w-lg">
+<h1 class="text-white text-4xl font-bold leading-tight mb-6">Codo a codo, liquidez global</h1>
+<p class="text-white/90 text-lg font-medium leading-relaxed mb-8">
+                    Marketplace de factoring tokenizado sobre Stellar. Tokeniza tus facturas por cobrar y accede a liquidez inmediata. Codo a codo, liquidez global.
+                </p>
+<div class="flex gap-4">
+<div class="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 backdrop-blur-md border border-white/20">
+<span class="material-symbols-outlined text-fintech-green text-[20px]">verified_user</span>
+<span class="text-white text-sm font-medium">Seguridad Blockchain</span>
+</div>
+<div class="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 backdrop-blur-md border border-white/20">
+<span class="material-symbols-outlined text-fintech-green text-[20px]">bolt</span>
+<span class="text-white text-sm font-medium">Liquidez Inmediata</span>
+</div>
+</div>
+</div>
+<div class="relative z-10 flex justify-between items-end text-white/60 text-xs">
+<p>© 2024 CodoChain. All rights reserved.</p>
+<div class="flex gap-4">
+<a class="hover:text-white transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-white transition-colors" href="#">Terms of Service</a>
+</div>
+</div>
+</div>
+<!-- Right Panel: Authentication Form -->
+<div class="w-full lg:w-1/2 flex flex-col relative bg-surface-light dark:bg-background-dark overflow-y-auto">
+<!-- Mobile Header Logo -->
+<div class="lg:hidden flex items-center gap-2 p-6 pb-0">
+<div class="size-8 flex items-center justify-center rounded bg-primary text-white">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+</div>
+<span class="text-text-main dark:text-white font-bold text-xl">CodoChain</span>
+</div>
+<div class="flex-1 flex flex-col justify-center px-6 sm:px-12 md:px-20 lg:px-24 py-12">
+<div class="max-w-[480px] w-full mx-auto">
+<!-- Header Text -->
+<div class="mb-8">
+<h2 class="text-3xl font-bold text-text-main dark:text-white mb-2">Conecta tu Wallet</h2>
+<p class="text-text-sub dark:text-gray-400">Conecta tu wallet Stellar para acceder a CodoChain.</p>
+</div>
+
+<!-- Wallet Connection Form -->
+<form id="walletForm" class="space-y-5" onsubmit="handleWalletConnection(event);">
+<div class="text-center py-4">
+<p class="text-sm text-text-sub dark:text-gray-400 mb-6">Conecta tu wallet Stellar para comenzar</p>
+</div>
+
+<!-- Primary Action -->
+<button type="submit" class="w-full h-12 flex items-center justify-center gap-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                            Conectar Wallet Stellar
+                        </button>
+</form>
+
+<!-- Guest Access -->
+<div class="relative py-4">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-border-light dark:border-border-dark"></div>
+</div>
+<div class="relative flex justify-center text-sm">
+<span class="bg-surface-light dark:bg-background-dark px-4 text-text-sub dark:text-gray-500 font-medium">O</span>
+</div>
+</div>
+
+<button type="button" onclick="handleGuestAccess()" class="w-full h-12 flex items-center justify-center gap-3 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 text-text-main dark:text-white rounded-lg font-medium text-sm transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-[20px]">person</span>
+                            Entrar como Invitado
+                        </button>
+<!-- Trust Footer -->
+<div class="mt-10 flex items-center justify-center gap-6 border-t border-border-light dark:border-border-dark pt-6">
+<div class="flex items-center gap-1.5 text-text-sub dark:text-gray-500">
+<span class="material-symbols-outlined text-[16px] text-fintech-green">lock</span>
+<span class="text-xs font-medium">Encriptado SSL 256-bit</span>
+</div>
+<div class="flex items-center gap-1.5 text-text-sub dark:text-gray-500">
+<span class="material-symbols-outlined text-[16px] text-fintech-green">shield</span>
+<span class="text-xs font-medium">Construido sobre Stellar</span>
+</div>
+</div>
+<div class="mt-6 text-center text-sm">
+<a class="text-text-sub dark:text-gray-500 hover:text-primary transition-colors" href="#">¿Necesitas ayuda? Contacta Soporte</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

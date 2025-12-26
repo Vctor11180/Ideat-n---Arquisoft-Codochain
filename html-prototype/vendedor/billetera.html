@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CodoChain - Billetera Vendedor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="../assets/css/styles.css" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/mobile-menu.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                },
+            },
+        }
+    </script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            // Verificar que el perfil sea vendedor
+            verifyProfile('vendedor');
+            
+            // Mostrar badge de perfil
+            displayProfileBadge();
+            
+            // Cargar datos de billetera
+            loadWalletData();
+        });
+
+        function loadWalletData() {
+            const walletAddress = localStorage.getItem('walletAddress') || 'GUEST_MODE';
+            const shortAddress = getShortAddress(walletAddress);
+            
+            document.getElementById('walletAddress').textContent = shortAddress;
+            document.getElementById('fullAddress').textContent = walletAddress;
+            
+            // Datos de ejemplo
+            const balance = {
+                usdc: 42750.00,
+                xlm: 125.50
+            };
+            
+            document.getElementById('usdcBalance').textContent = formatCurrency(balance.usdc);
+            document.getElementById('xlmBalance').textContent = balance.xlm.toFixed(2) + ' XLM';
+        }
+
+        function copyAddress() {
+            const address = localStorage.getItem('walletAddress') || 'GUEST_MODE';
+            navigator.clipboard.writeText(address).then(() => {
+                alert('Dirección copiada al portapapeles');
+            });
+        }
+
+        async function connectWallet() {
+            const address = await connectWallet();
+            if (address) {
+                loadWalletData();
+            }
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white antialiased">
+    <div class="flex min-h-screen w-full flex-row overflow-hidden">
+        <!-- Mobile Overlay -->
+        <div id="mobileOverlay" class="mobile-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-[#dbe0e6] bg-white dark:bg-[#1a202c] dark:border-[#2d3748] fixed lg:static inset-y-0 left-0 z-50">
+            <div class="flex h-full flex-col justify-between p-4">
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center gap-3 px-2 py-3 mb-4 pb-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                        <div class="size-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                            <span class="material-symbols-outlined text-[24px]">account_balance</span>
+                        </div>
+                        <div class="flex flex-col flex-1">
+                            <h1 class="text-[#111418] dark:text-white text-base font-bold">CodoChain</h1>
+                            <div id="profileBadge"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="index.html">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            <span class="text-sm font-medium">Dashboard</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="mis-facturas.html">
+                            <span class="material-symbols-outlined">receipt_long</span>
+                            <span class="text-sm font-medium">Mis Facturas</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="tokenizar-factura.html">
+                            <span class="material-symbols-outlined">upload</span>
+                            <span class="text-sm font-medium">Tokenizar Factura</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary" href="billetera.html">
+                            <span class="material-symbols-outlined fill-1">account_balance_wallet</span>
+                            <span class="text-sm font-medium">Billetera</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="ayuda.html">
+                            <span class="material-symbols-outlined">help</span>
+                            <span class="text-sm font-medium">Ayuda</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="border-t border-[#dbe0e6] dark:border-[#2d3748] pt-4">
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="logout()">
+                        <span class="material-symbols-outlined text-[#617589] dark:text-gray-400">logout</span>
+                        <span class="text-sm text-[#617589] dark:text-gray-400">Cerrar Sesión</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <header class="border-b border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#1a202c] sticky top-0 z-10">
+                <div class="flex items-center justify-between px-4 lg:px-6 py-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-[#111418] dark:text-white">Mi Billetera</h1>
+                        <p class="text-sm text-[#617589] dark:text-gray-400">Gestiona tus fondos recibidos por facturas tokenizadas</p>
+                    </div>
+                    <button onclick="connectWallet()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-blue-600 text-white font-medium transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                        Conectar Wallet
+                    </button>
+                </div>
+            </header>
+
+            <div class="p-4 lg:p-6 space-y-4 lg:space-y-6">
+                <!-- Wallet Address -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">Dirección de Wallet</h3>
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1 bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                            <p class="text-xs text-[#617589] dark:text-gray-400 mb-1">Dirección Stellar</p>
+                            <p id="walletAddress" class="font-mono text-sm text-[#111418] dark:text-white break-all">G4BCD...</p>
+                        </div>
+                        <button onclick="copyAddress()" class="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                            <span class="material-symbols-outlined text-[20px] text-[#617589] dark:text-gray-400">content_copy</span>
+                        </button>
+                    </div>
+                    <p id="fullAddress" class="text-xs text-[#617589] dark:text-gray-400 mt-2 font-mono break-all hidden"></p>
+                </div>
+
+                <!-- Balance Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
+                    <!-- USDC Balance -->
+                    <div class="bg-gradient-to-br from-fintech-green to-green-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[28px]">attach_money</span>
+                            </div>
+                            <span class="text-sm opacity-90">USDC</span>
+                        </div>
+                        <p class="text-sm opacity-90 mb-1">Balance Disponible</p>
+                        <p id="usdcBalance" class="text-3xl font-bold">$42,750.00</p>
+                        <p class="text-xs opacity-75 mt-2">Fondos recibidos de facturas tokenizadas</p>
+                    </div>
+
+                    <!-- XLM Balance -->
+                    <div class="bg-gradient-to-br from-primary to-blue-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[28px]">account_balance</span>
+                            </div>
+                            <span class="text-sm opacity-90">XLM</span>
+                        </div>
+                        <p class="text-sm opacity-90 mb-1">Balance para Fees</p>
+                        <p id="xlmBalance" class="text-3xl font-bold">125.50 XLM</p>
+                        <p class="text-xs opacity-75 mt-2">Para pagar comisiones de red</p>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">Transacciones Recientes</h3>
+                    <div class="space-y-4">
+                        <!-- Transaction 1 -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                            <div class="flex items-center gap-4">
+                                <div class="size-10 rounded-lg bg-green-100 dark:bg-green-900/20 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-fintech-green text-[20px]">arrow_downward</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-[#111418] dark:text-white">Factura INV-2024-002</p>
+                                    <p class="text-xs text-[#617589] dark:text-gray-400">Hace 2 días</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-fintech-green">+$4,750.00</p>
+                                <p class="text-xs text-[#617589] dark:text-gray-400">USDC</p>
+                            </div>
+                        </div>
+
+                        <!-- Transaction 2 -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                            <div class="flex items-center gap-4">
+                                <div class="size-10 rounded-lg bg-green-100 dark:bg-green-900/20 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-fintech-green text-[20px]">arrow_downward</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-[#111418] dark:text-white">Factura INV-2024-001</p>
+                                    <p class="text-xs text-[#617589] dark:text-gray-400">Hace 5 días</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-fintech-green">+$9,600.00</p>
+                                <p class="text-xs text-[#617589] dark:text-gray-400">USDC</p>
+                            </div>
+                        </div>
+
+                        <!-- Transaction 3 -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                            <div class="flex items-center gap-4">
+                                <div class="size-10 rounded-lg bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-primary text-[20px]">swap_horiz</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-[#111418] dark:text-white">Comisión Plataforma</p>
+                                    <p class="text-xs text-[#617589] dark:text-gray-400">Hace 5 días</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-red-500">-$100.00</p>
+                                <p class="text-xs text-[#617589] dark:text-gray-400">USDC</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Banner -->
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[28px]">info</span>
+                        <div>
+                            <h4 class="font-bold text-blue-900 dark:text-blue-200 mb-2">¿Cómo recibes los fondos?</h4>
+                            <p class="text-sm text-blue-800 dark:text-blue-300 mb-3">
+                                Cuando los inversores compran tokens de tus facturas, recibes el dinero (menos comisiones) directamente en esta wallet Stellar en USDC. Los fondos están disponibles inmediatamente después de la compra.
+                            </p>
+                            <p class="text-sm text-blue-800 dark:text-blue-300">
+                                <strong>Importante:</strong> Necesitas tener XLM en tu wallet para pagar las comisiones de red (mínimo 1 XLM recomendado).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

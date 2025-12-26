@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CodoChain - Dashboard Vendedor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="../assets/css/styles.css" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/mobile-menu.js"></script>
+    <style>
+        body {
+            opacity: 1;
+            transition: opacity 0.15s ease-in-out;
+        }
+        body.page-transitioning {
+            opacity: 0;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <script>
+        // Verificar perfil y cargar datos
+        window.addEventListener('DOMContentLoaded', function() {
+            // Verificar que el perfil sea vendedor
+            verifyProfile('vendedor');
+            
+            // Mostrar badge de perfil
+            displayProfileBadge();
+            
+            // Cargar datos del dashboard
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            // Datos de ejemplo para el vendedor
+            const stats = {
+                totalFacturado: 45000,
+                liquidezObtenida: 42750,
+                facturasActivas: 3,
+                comisionPromedio: 5
+            };
+
+            document.getElementById('totalFacturado').textContent = formatCurrency(stats.totalFacturado);
+            document.getElementById('liquidezObtenida').textContent = formatCurrency(stats.liquidezObtenida);
+            document.getElementById('facturasActivas').textContent = stats.facturasActivas;
+            document.getElementById('comisionPromedio').textContent = stats.comisionPromedio + '%';
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white antialiased">
+    <div class="flex min-h-screen w-full flex-row overflow-hidden">
+        <!-- Mobile Overlay -->
+        <div id="mobileOverlay" class="mobile-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-[#dbe0e6] bg-white dark:bg-[#1a202c] dark:border-[#2d3748] fixed lg:static inset-y-0 left-0 z-50">
+            <div class="flex h-full flex-col justify-between p-4">
+                <div class="flex flex-col gap-4">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3 px-2 py-3 mb-4 pb-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                        <div class="size-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                            <span class="material-symbols-outlined text-[24px]">account_balance</span>
+                        </div>
+                        <div class="flex flex-col flex-1">
+                            <h1 class="text-[#111418] dark:text-white text-base font-bold">CodoChain</h1>
+                            <div id="profileBadge"></div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex flex-col gap-1">
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary" href="index.html">
+                            <span class="material-symbols-outlined fill-1">dashboard</span>
+                            <span class="text-sm font-medium">Dashboard</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="mis-facturas.html">
+                            <span class="material-symbols-outlined">receipt_long</span>
+                            <span class="text-sm font-medium">Mis Facturas</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="tokenizar-factura.html">
+                            <span class="material-symbols-outlined">upload</span>
+                            <span class="text-sm font-medium">Tokenizar Factura</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="billetera.html">
+                            <span class="material-symbols-outlined">account_balance_wallet</span>
+                            <span class="text-sm font-medium">Billetera</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="ayuda.html">
+                            <span class="material-symbols-outlined">help</span>
+                            <span class="text-sm font-medium">Ayuda</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- User Profile -->
+                <div class="border-t border-[#dbe0e6] dark:border-[#2d3748] pt-4">
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="logout()">
+                        <span class="material-symbols-outlined text-[#617589] dark:text-gray-400">logout</span>
+                        <span class="text-sm text-[#617589] dark:text-gray-400">Cerrar Sesión</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Top Bar -->
+            <header class="border-b border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#1a202c] sticky top-0 z-10">
+                <div class="flex items-center justify-between px-4 lg:px-6 py-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-[#111418] dark:text-white">Dashboard Vendedor</h1>
+                        <p class="text-sm text-[#617589] dark:text-gray-400">Gestiona tus facturas y obtén liquidez inmediata</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleDarkMode()" class="size-10 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                            <span class="material-symbols-outlined text-[#617589] dark:text-gray-400">dark_mode</span>
+                        </button>
+                        <a href="../shared/seleccion-perfil.html" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+                            <span class="text-sm font-medium">Cambiar Perfil</span>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="p-4 lg:p-6 space-y-4 lg:space-y-6">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+                    <!-- Stat Card 1 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[28px]">receipt_long</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Total Facturado</p>
+                        <p id="totalFacturado" class="text-2xl font-bold text-[#111418] dark:text-white">$45,000.00</p>
+                        <p class="text-xs text-fintech-green mt-2">↑ +12% este mes</p>
+                    </div>
+
+                    <!-- Stat Card 2 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-green-50 dark:bg-green-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-fintech-green text-[28px]">paid</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Liquidez Obtenida</p>
+                        <p id="liquidezObtenida" class="text-2xl font-bold text-[#111418] dark:text-white">$42,750.00</p>
+                        <p class="text-xs text-[#617589] dark:text-gray-400 mt-2">95% del total</p>
+                    </div>
+
+                    <!-- Stat Card 3 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-[28px]">inventory</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Facturas Activas</p>
+                        <p id="facturasActivas" class="text-2xl font-bold text-[#111418] dark:text-white">3</p>
+                        <p class="text-xs text-[#617589] dark:text-gray-400 mt-2">En marketplace</p>
+                    </div>
+
+                    <!-- Stat Card 4 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-orange-600 dark:text-orange-400 text-[28px]">percent</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Comisión Promedio</p>
+                        <p id="comisionPromedio" class="text-2xl font-bold text-[#111418] dark:text-white">5%</p>
+                        <p class="text-xs text-[#617589] dark:text-gray-400 mt-2">Competitivo</p>
+                    </div>
+                </div>
+
+                <!-- CTA Section -->
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-8 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2">¿Necesitas liquidez inmediata?</h3>
+                            <p class="text-purple-100 mb-4">Tokeniza tu factura y obtén el dinero en minutos</p>
+                            <a href="tokenizar-factura.html" class="inline-flex items-center gap-2 bg-white text-purple-600 px-6 py-3 rounded-lg font-bold hover:bg-purple-50 transition-colors">
+                                <span class="material-symbols-outlined">upload</span>
+                                Tokenizar Nueva Factura
+                            </a>
+                        </div>
+                        <div class="hidden lg:block">
+                            <div class="size-32 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[64px]">receipt</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Invoices -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-[#111418] dark:text-white">Tus Facturas Recientes</h3>
+                        <a href="mis-facturas.html" class="text-sm text-primary hover:underline font-medium">Ver todas</a>
+                    </div>
+                    
+                    <div class="overflow-x-auto table-responsive">
+                        <table class="w-full min-w-[600px]">
+                            <thead>
+                                <tr class="border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-[#617589] dark:text-gray-400">ID</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-[#617589] dark:text-gray-400">Cliente</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-[#617589] dark:text-gray-400">Monto</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-[#617589] dark:text-gray-400">Vencimiento</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-[#617589] dark:text-gray-400">Estado</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-[#617589] dark:text-gray-400">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                                    <td class="py-4 px-4 text-sm font-medium text-[#111418] dark:text-white">INV-2024-001</td>
+                                    <td class="py-4 px-4 text-sm text-[#617589] dark:text-gray-400">Corporación Minera SA</td>
+                                    <td class="py-4 px-4 text-sm font-medium text-[#111418] dark:text-white">$10,000</td>
+                                    <td class="py-4 px-4 text-sm text-[#617589] dark:text-gray-400">90 días</td>
+                                    <td class="py-4 px-4">
+                                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-fintech-green text-xs font-medium">
+                                            <span class="size-1.5 rounded-full bg-fintech-green"></span>
+                                            En Marketplace
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <button class="text-primary hover:underline text-sm font-medium">Ver detalles</button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                                    <td class="py-4 px-4 text-sm font-medium text-[#111418] dark:text-white">INV-2024-002</td>
+                                    <td class="py-4 px-4 text-sm text-[#617589] dark:text-gray-400">Industrias del Norte</td>
+                                    <td class="py-4 px-4 text-sm font-medium text-[#111418] dark:text-white">$5,000</td>
+                                    <td class="py-4 px-4 text-sm text-[#617589] dark:text-gray-400">60 días</td>
+                                    <td class="py-4 px-4">
+                                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs font-medium">
+                                            <span class="size-1.5 rounded-full bg-blue-600"></span>
+                                            Financiada
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <button class="text-primary hover:underline text-sm font-medium">Ver detalles</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-4 text-sm font-medium text-[#111418] dark:text-white">INV-2024-003</td>
+                                    <td class="py-4 px-4 text-sm text-[#617589] dark:text-gray-400">Banco Nacional</td>
+                                    <td class="py-4 px-4 text-sm font-medium text-[#111418] dark:text-white">$15,000</td>
+                                    <td class="py-4 px-4 text-sm text-[#617589] dark:text-gray-400">120 días</td>
+                                    <td class="py-4 px-4">
+                                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-[#617589] dark:text-gray-400 text-xs font-medium">
+                                            <span class="size-1.5 rounded-full bg-gray-400"></span>
+                                            Pendiente
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <button class="text-primary hover:underline text-sm font-medium">Ver detalles</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Info Banner -->
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[28px]">info</span>
+                        <div>
+                            <h4 class="font-bold text-blue-900 dark:text-blue-200 mb-2">¿Cómo funciona?</h4>
+                            <p class="text-sm text-blue-800 dark:text-blue-300 mb-3">
+                                Tokeniza tus facturas en 3 simples pasos: sube tu factura, establece el descuento, y recibe liquidez inmediata cuando los inversores compren tus tokens.
+                            </p>
+                            <a href="ayuda.html" class="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium">Más información →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

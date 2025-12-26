@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CodoChain - Dashboard Inversor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="../assets/css/styles.css" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/mobile-menu.js"></script>
+    <style>
+        body {
+            opacity: 1;
+            transition: opacity 0.15s ease-in-out;
+        }
+        body.page-transitioning {
+            opacity: 0;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <script>
+        // Verificar perfil y cargar datos
+        window.addEventListener('DOMContentLoaded', function() {
+            // Verificar que el perfil sea comprador
+            verifyProfile('comprador');
+            
+            // Mostrar badge de perfil
+            displayProfileBadge();
+            
+            // Cargar datos del dashboard
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            // Datos de ejemplo para el inversor
+            const stats = {
+                totalInvertido: 25000,
+                rendimientoActual: 1250,
+                inversionesActivas: 12,
+                promedioROI: 5.8
+            };
+
+            document.getElementById('totalInvertido').textContent = formatCurrency(stats.totalInvertido);
+            document.getElementById('rendimientoActual').textContent = formatCurrency(stats.rendimientoActual);
+            document.getElementById('inversionesActivas').textContent = stats.inversionesActivas;
+            document.getElementById('promedioROI').textContent = stats.promedioROI + '%';
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white antialiased">
+    <div class="flex min-h-screen w-full flex-row overflow-hidden">
+        <!-- Mobile Overlay -->
+        <div id="mobileOverlay" class="mobile-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-[#dbe0e6] bg-white dark:bg-[#1a202c] dark:border-[#2d3748] fixed lg:static inset-y-0 left-0 z-50">
+            <div class="flex h-full flex-col justify-between p-4">
+                <div class="flex flex-col gap-4">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3 px-2 py-3 mb-4 pb-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                        <div class="size-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                            <span class="material-symbols-outlined text-[24px]">account_balance</span>
+                        </div>
+                        <div class="flex flex-col flex-1">
+                            <h1 class="text-[#111418] dark:text-white text-base font-bold">CodoChain</h1>
+                            <div id="profileBadge"></div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex flex-col gap-1">
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary" href="index.html">
+                            <span class="material-symbols-outlined fill-1">dashboard</span>
+                            <span class="text-sm font-medium">Dashboard</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="marketplace.html">
+                            <span class="material-symbols-outlined">store</span>
+                            <span class="text-sm font-medium">Marketplace</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="mis-inversiones.html">
+                            <span class="material-symbols-outlined">trending_up</span>
+                            <span class="text-sm font-medium">Mis Inversiones</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="billetera.html">
+                            <span class="material-symbols-outlined">account_balance_wallet</span>
+                            <span class="text-sm font-medium">Billetera</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="ayuda.html">
+                            <span class="material-symbols-outlined">help</span>
+                            <span class="text-sm font-medium">Ayuda</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- User Profile -->
+                <div class="border-t border-[#dbe0e6] dark:border-[#2d3748] pt-4">
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="logout()">
+                        <span class="material-symbols-outlined text-[#617589] dark:text-gray-400">logout</span>
+                        <span class="text-sm text-[#617589] dark:text-gray-400">Cerrar Sesión</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Top Bar -->
+            <header class="border-b border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#1a202c] sticky top-0 z-10">
+                <div class="flex items-center justify-between px-4 lg:px-6 py-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-[#111418] dark:text-white">Dashboard Inversor</h1>
+                        <p class="text-sm text-[#617589] dark:text-gray-400">Invierte en facturas tokenizadas y genera rendimientos</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleDarkMode()" class="size-10 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                            <span class="material-symbols-outlined text-[#617589] dark:text-gray-400">dark_mode</span>
+                        </button>
+                        <a href="../shared/seleccion-perfil.html" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-primary hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+                            <span class="text-sm font-medium">Cambiar Perfil</span>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="p-4 lg:p-6 space-y-4 lg:space-y-6">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+                    <!-- Stat Card 1 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-primary text-[28px]">account_balance_wallet</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Total Invertido</p>
+                        <p id="totalInvertido" class="text-2xl font-bold text-[#111418] dark:text-white">$25,000.00</p>
+                        <p class="text-xs text-fintech-green mt-2">↑ +18% este mes</p>
+                    </div>
+
+                    <!-- Stat Card 2 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-green-50 dark:bg-green-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-fintech-green text-[28px]">trending_up</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Rendimiento Actual</p>
+                        <p id="rendimientoActual" class="text-2xl font-bold text-[#111418] dark:text-white">$1,250.00</p>
+                        <p class="text-xs text-[#617589] dark:text-gray-400 mt-2">5% ganancia</p>
+                    </div>
+
+                    <!-- Stat Card 3 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-[28px]">pie_chart</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Inversiones Activas</p>
+                        <p id="inversionesActivas" class="text-2xl font-bold text-[#111418] dark:text-white">12</p>
+                        <p class="text-xs text-[#617589] dark:text-gray-400 mt-2">Diversificadas</p>
+                    </div>
+
+                    <!-- Stat Card 4 -->
+                    <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="size-12 rounded-lg bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-orange-600 dark:text-orange-400 text-[28px]">percent</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">ROI Promedio</p>
+                        <p id="promedioROI" class="text-2xl font-bold text-[#111418] dark:text-white">5.8%</p>
+                        <p class="text-xs text-fintech-green mt-2">Superior al mercado</p>
+                    </div>
+                </div>
+
+                <!-- CTA Section -->
+                <div class="bg-gradient-to-r from-primary to-blue-600 rounded-xl p-8 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2">Explora nuevas oportunidades</h3>
+                            <p class="text-blue-100 mb-4">Inversiones desde $1 USD con rendimientos del 4-15% anual</p>
+                            <a href="marketplace.html" class="inline-flex items-center gap-2 bg-white text-primary px-6 py-3 rounded-lg font-bold hover:bg-blue-50 transition-colors">
+                                <span class="material-symbols-outlined">store</span>
+                                Ir al Marketplace
+                            </a>
+                        </div>
+                        <div class="hidden lg:block">
+                            <div class="size-32 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[64px]">savings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio Distribution -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <h3 class="text-xl font-bold text-[#111418] dark:text-white mb-6">Distribución de Portafolio</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-[#617589] dark:text-gray-400">Facturas corto plazo (30-60 días)</span>
+                                <span class="text-sm font-bold text-[#111418] dark:text-white">40%</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-fintech-green rounded-full" style="width: 40%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-[#617589] dark:text-gray-400">Facturas mediano plazo (60-90 días)</span>
+                                <span class="text-sm font-bold text-[#111418] dark:text-white">35%</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-[#617589] dark:text-gray-400">Facturas largo plazo (90-120 días)</span>
+                                <span class="text-sm font-bold text-[#111418] dark:text-white">25%</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-purple-600 rounded-full" style="width: 25%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Investments -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-[#111418] dark:text-white">Tus Inversiones Recientes</h3>
+                        <a href="mis-inversiones.html" class="text-sm text-primary hover:underline font-medium">Ver todas</a>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Investment Card 1 -->
+                        <div class="border border-[#dbe0e6] dark:border-[#2d3748] rounded-lg p-4 hover:border-primary dark:hover:border-primary transition-colors">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="size-10 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-primary text-[20px]">receipt</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-[#111418] dark:text-white">TechStart SRL</p>
+                                        <p class="text-xs text-[#617589] dark:text-gray-400">INV-001 • Vence en 45 días</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-[#111418] dark:text-white">$2,000</p>
+                                    <p class="text-xs text-fintech-green">+4% ROI</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs px-2 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-fintech-green font-medium">Rating A</span>
+                                <span class="text-xs text-[#617589] dark:text-gray-400">60% financiado</span>
+                            </div>
+                        </div>
+
+                        <!-- Investment Card 2 -->
+                        <div class="border border-[#dbe0e6] dark:border-[#2d3748] rounded-lg p-4 hover:border-primary dark:hover:border-primary transition-colors">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="size-10 rounded-lg bg-green-50 dark:bg-green-900/20 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-fintech-green text-[20px]">receipt</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-[#111418] dark:text-white">Comercial Andina</p>
+                                        <p class="text-xs text-[#617589] dark:text-gray-400">INV-002 • Vence en 30 días</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-[#111418] dark:text-white">$1,500</p>
+                                    <p class="text-xs text-fintech-green">+5% ROI</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs px-2 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-fintech-green font-medium">Rating A+</span>
+                                <span class="text-xs text-[#617589] dark:text-gray-400">100% financiado</span>
+                            </div>
+                        </div>
+
+                        <!-- Investment Card 3 -->
+                        <div class="border border-[#dbe0e6] dark:border-[#2d3748] rounded-lg p-4 hover:border-primary dark:hover:border-primary transition-colors">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="size-10 rounded-lg bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-[20px]">receipt</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-[#111418] dark:text-white">InnovaBolivia</p>
+                                        <p class="text-xs text-[#617589] dark:text-gray-400">INV-003 • Vence en 90 días</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-[#111418] dark:text-white">$3,500</p>
+                                    <p class="text-xs text-fintech-green">+6% ROI</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs px-2 py-1 rounded-full bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400 font-medium">Rating B+</span>
+                                <span class="text-xs text-[#617589] dark:text-gray-400">80% financiado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Banner -->
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[28px]">lightbulb</span>
+                        <div>
+                            <h4 class="font-bold text-blue-900 dark:text-blue-200 mb-2">Diversifica tu portafolio</h4>
+                            <p class="text-sm text-blue-800 dark:text-blue-300 mb-3">
+                                Invierte en múltiples facturas para reducir el riesgo. Nuestro sistema te permite invertir desde $1 USD en cada oportunidad.
+                            </p>
+                            <a href="marketplace.html" class="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium">Explorar oportunidades →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

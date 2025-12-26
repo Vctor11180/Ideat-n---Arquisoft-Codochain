@@ -1,0 +1,140 @@
+/* CodoChain - Estilos Compartidos */
+/* ================================= */
+
+/* Prevenir FOUT (Flash of Unstyled Text) */
+html {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Cuando las fuentes estén cargadas */
+html.fonts-loaded {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Cargar fuentes de forma asíncrona */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2') format('woff2');
+}
+
+/* Preload de fuentes críticas */
+body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Menú móvil */
+.mobile-menu {
+    display: none;
+}
+
+.mobile-menu.active {
+    display: block;
+}
+
+/* Sidebar responsive */
+@media (max-width: 1023px) {
+    aside {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        height: 100vh;
+        width: 16rem; /* 64 * 0.25rem = 16rem */
+        z-index: 50;
+        transition: left 0.3s ease-in-out;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        overflow-y: auto;
+    }
+    
+    aside.mobile-open {
+        left: 0;
+    }
+    
+    /* Overlay cuando el menú está abierto */
+    .mobile-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 40;
+        backdrop-filter: blur(2px);
+    }
+    
+    .mobile-overlay.active {
+        display: block;
+    }
+    
+    /* Ajustar main cuando sidebar está abierto */
+    main {
+        width: 100%;
+    }
+}
+
+/* Mejoras responsive generales */
+@media (max-width: 1023px) {
+    /* Asegurar que main ocupe todo el ancho en móvil */
+    main {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Padding reducido en móvil */
+    .p-6 {
+        padding: 1rem;
+    }
+    
+    /* Textos más pequeños en móvil */
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    h2 {
+        font-size: 1.25rem;
+    }
+    
+    /* Grids responsive */
+    .grid {
+        grid-template-columns: 1fr !important;
+    }
+    
+    /* Tablas scrollables en móvil */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Botones más grandes en móvil para mejor UX */
+    button, a[role="button"] {
+        min-height: 44px; /* Tamaño mínimo táctil recomendado */
+    }
+    
+    /* Modales más pequeños en móvil */
+    .modal-content {
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+    }
+}
+
+/* Smooth transitions */
+* {
+    transition-property: color, background-color, border-color, opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+
+/* Loading state para evitar FOUT */
+.loading {
+    visibility: hidden;
+}
+
+.loaded {
+    visibility: visible;
+}
+

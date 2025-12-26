@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CodoChain - Tokenizar Factura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="../assets/css/styles.css" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/mobile-menu.js"></script>
+    <style>
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .file-upload-wrapper input[type=file] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                },
+            },
+        }
+    </script>
+    <script>
+        // Verificar perfil al cargar
+        window.addEventListener('DOMContentLoaded', function() {
+            // Verificar que el perfil sea vendedor
+            verifyProfile('vendedor');
+            
+            // Mostrar badge de perfil
+            displayProfileBadge();
+        });
+
+        let uploadedFile = null;
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                uploadedFile = file;
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(2) + ' KB';
+                document.getElementById('filePreview').classList.remove('hidden');
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+            }
+        }
+
+        function removeFile() {
+            uploadedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreview').classList.add('hidden');
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+        }
+
+        function calculateProjection() {
+            const amount = parseFloat(document.getElementById('invoiceAmount').value) || 0;
+            const discount = parseFloat(document.getElementById('discountRate').value) || 0;
+            
+            if (amount > 0) {
+                const youReceive = amount * (1 - discount / 100);
+                const platformFee = amount * 0.01; // 1%
+                const legalFee = amount * 0.01; // 1%
+                const investorProfit = amount - youReceive;
+                const investorROI = ((amount - youReceive) / youReceive) * 100;
+
+                document.getElementById('youReceive').textContent = formatCurrency(youReceive - platformFee - legalFee);
+                document.getElementById('investorProfit').textContent = formatCurrency(investorProfit);
+                document.getElementById('investorROI').textContent = investorROI.toFixed(2) + '%';
+                document.getElementById('platformFee').textContent = formatCurrency(platformFee);
+                document.getElementById('legalFee').textContent = formatCurrency(legalFee);
+
+                document.getElementById('projectionResults').classList.remove('hidden');
+            }
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            // Validar que se haya subido un archivo
+            if (!uploadedFile) {
+                alert('Por favor, sube tu factura antes de continuar');
+                return;
+            }
+
+            // Obtener datos del formulario
+            const formData = {
+                invoiceNumber: document.getElementById('invoiceNumber').value,
+                clientName: document.getElementById('clientName').value,
+                amount: document.getElementById('invoiceAmount').value,
+                dueDate: document.getElementById('dueDate').value,
+                discount: document.getElementById('discountRate').value,
+                description: document.getElementById('description').value,
+                file: uploadedFile.name,
+                timestamp: new Date().toISOString()
+            };
+
+            console.log('Tokenizando factura:', formData);
+
+            // Mostrar modal de éxito
+            showSuccessModal(formData);
+        }
+
+        function showSuccessModal(data) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-[#1a202c] rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+                    <div class="bg-gradient-to-r from-fintech-green to-green-600 p-6 text-center">
+                        <div class="size-16 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <span class="material-symbols-outlined text-white text-[48px]">check_circle</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-2">¡Factura Tokenizada!</h3>
+                        <p class="text-white/90">Tu factura está ahora disponible en el marketplace</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-[#617589] dark:text-gray-400">ID de Transacción</span>
+                                <span class="text-sm font-mono font-medium text-[#111418] dark:text-white">${generateId()}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-[#617589] dark:text-gray-400">Monto</span>
+                                <span class="text-sm font-medium text-[#111418] dark:text-white">${formatCurrency(parseFloat(data.amount))}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-[#617589] dark:text-gray-400">Recibirás</span>
+                                <span class="text-sm font-bold text-fintech-green">${formatCurrency(parseFloat(data.amount) * (1 - parseFloat(data.discount) / 100) * 0.98)}</span>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
+                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                                <span class="material-symbols-outlined text-[16px] align-middle">info</span>
+                                Los fondos estarán disponibles en tu wallet en cuanto los inversores compren tus tokens.
+                            </p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="this.closest('.fixed').remove(); location.href='index.html'" class="flex-1 h-12 bg-primary hover:bg-blue-600 text-white rounded-lg font-bold transition-colors">
+                                Ir al Dashboard
+                            </button>
+                            <button onclick="this.closest('.fixed').remove(); location.reload()" class="flex-1 h-12 bg-white dark:bg-[#2d3748] border border-[#dbe0e6] dark:border-[#2d3748] hover:bg-gray-50 dark:hover:bg-gray-800 text-[#111418] dark:text-white rounded-lg font-medium transition-colors">
+                                Tokenizar Otra
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white antialiased">
+    <div class="flex min-h-screen w-full flex-row overflow-hidden">
+        <!-- Sidebar (mismo que dashboard) -->
+        <!-- Mobile Overlay -->
+        <div id="mobileOverlay" class="mobile-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-[#dbe0e6] bg-white dark:bg-[#1a202c] dark:border-[#2d3748] fixed lg:static inset-y-0 left-0 z-50">
+            <div class="flex h-full flex-col justify-between p-4">
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center gap-3 px-2 py-3 mb-4 pb-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                        <div class="size-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                            <span class="material-symbols-outlined text-[24px]">account_balance</span>
+                        </div>
+                        <div class="flex flex-col flex-1">
+                            <h1 class="text-[#111418] dark:text-white text-base font-bold">CodoChain</h1>
+                            <div id="profileBadge"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="index.html">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            <span class="text-sm font-medium">Dashboard</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="mis-facturas.html">
+                            <span class="material-symbols-outlined">receipt_long</span>
+                            <span class="text-sm font-medium">Mis Facturas</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary" href="tokenizar-factura.html">
+                            <span class="material-symbols-outlined fill-1">upload</span>
+                            <span class="text-sm font-medium">Tokenizar Factura</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="billetera.html">
+                            <span class="material-symbols-outlined">account_balance_wallet</span>
+                            <span class="text-sm font-medium">Billetera</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="ayuda.html">
+                            <span class="material-symbols-outlined">help</span>
+                            <span class="text-sm font-medium">Ayuda</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="border-t border-[#dbe0e6] dark:border-[#2d3748] pt-4">
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="logout()">
+                        <span class="material-symbols-outlined text-[#617589] dark:text-gray-400">logout</span>
+                        <span class="text-sm text-[#617589] dark:text-gray-400">Cerrar Sesión</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Top Bar -->
+            <header class="border-b border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#1a202c] sticky top-0 z-10">
+                <div class="flex items-center justify-between px-4 lg:px-6 py-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-[#111418] dark:text-white">Tokenizar Factura</h1>
+                        <p class="text-sm text-[#617589] dark:text-gray-400">Convierte tu factura en liquidez inmediata</p>
+                    </div>
+                    <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                        <span class="material-symbols-outlined text-[20px] text-[#617589] dark:text-gray-400">arrow_back</span>
+                        <span class="text-sm text-[#617589] dark:text-gray-400">Volver</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Form Content -->
+            <div class="p-4 lg:p-6">
+                <div class="max-w-4xl mx-auto">
+                    <form id="tokenizeForm" onsubmit="handleSubmit(event)" class="space-y-6">
+                        <!-- Upload Section -->
+                        <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                            <h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">1. Sube tu Factura</h3>
+                            
+                            <div id="uploadPlaceholder" class="file-upload-wrapper border-2 border-dashed border-[#dbe0e6] dark:border-[#2d3748] rounded-xl p-12 text-center hover:border-primary dark:hover:border-primary transition-colors">
+                                <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(event)" required/>
+                                <span class="material-symbols-outlined text-[#617589] dark:text-gray-400 text-[48px] mb-4 block">upload_file</span>
+                                <p class="text-[#111418] dark:text-white font-medium mb-2">Arrastra tu factura aquí o haz clic para seleccionar</p>
+                                <p class="text-sm text-[#617589] dark:text-gray-400">PDF, JPG, PNG (Máx. 10MB)</p>
+                            </div>
+
+                            <div id="filePreview" class="hidden border-2 border-fintech-green rounded-xl p-6 bg-green-50 dark:bg-green-900/20">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-4">
+                                        <div class="size-12 rounded-lg bg-fintech-green flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-white text-[28px]">description</span>
+                                        </div>
+                                        <div>
+                                            <p id="fileName" class="font-medium text-[#111418] dark:text-white">factura.pdf</p>
+                                            <p id="fileSize" class="text-sm text-[#617589] dark:text-gray-400">0 KB</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="removeFile()" class="text-red-600 hover:text-red-700">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Invoice Details -->
+                        <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                            <h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">2. Detalles de la Factura</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-[#111418] dark:text-white mb-2">Número de Factura</label>
+                                    <input type="text" id="invoiceNumber" required class="w-full h-12 rounded-lg border border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#2d3748] px-4 text-[#111418] dark:text-white focus:ring-2 focus:ring-primary"/>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#111418] dark:text-white mb-2">Nombre del Cliente</label>
+                                    <input type="text" id="clientName" required class="w-full h-12 rounded-lg border border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#2d3748] px-4 text-[#111418] dark:text-white focus:ring-2 focus:ring-primary"/>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#111418] dark:text-white mb-2">Monto Total (USD)</label>
+                                    <input type="number" id="invoiceAmount" min="1" step="0.01" required onchange="calculateProjection()" class="w-full h-12 rounded-lg border border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#2d3748] px-4 text-[#111418] dark:text-white focus:ring-2 focus:ring-primary"/>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#111418] dark:text-white mb-2">Fecha de Vencimiento</label>
+                                    <input type="date" id="dueDate" required class="w-full h-12 rounded-lg border border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#2d3748] px-4 text-[#111418] dark:text-white focus:ring-2 focus:ring-primary"/>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-[#111418] dark:text-white mb-2">Descripción del Servicio/Producto</label>
+                                    <textarea id="description" rows="3" required class="w-full rounded-lg border border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#2d3748] px-4 py-3 text-[#111418] dark:text-white focus:ring-2 focus:ring-primary"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pricing -->
+                        <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                            <h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">3. Establece tu Descuento</h3>
+                            
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-[#111418] dark:text-white mb-2">Tasa de Descuento (%)</label>
+                                <div class="flex items-center gap-4">
+                                    <input type="range" id="discountRate" min="3" max="15" value="5" step="0.5" onchange="calculateProjection(); document.getElementById('discountValue').textContent = this.value + '%'" class="flex-1"/>
+                                    <span id="discountValue" class="text-2xl font-bold text-primary min-w-[80px] text-right">5%</span>
+                                </div>
+                                <p class="text-xs text-[#617589] dark:text-gray-400 mt-2">Mayor descuento = más atractivo para inversores = financiamiento más rápido</p>
+                            </div>
+
+                            <!-- Projection Results -->
+                            <div id="projectionResults" class="hidden space-y-4 pt-4 border-t border-[#dbe0e6] dark:border-[#2d3748]">
+                                <h4 class="font-bold text-[#111418] dark:text-white mb-3">Proyección de la Operación</h4>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Tú recibirás (neto)</p>
+                                        <p id="youReceive" class="text-2xl font-bold text-fintech-green">$0.00</p>
+                                    </div>
+                                    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Ganancia del inversor</p>
+                                        <p id="investorProfit" class="text-2xl font-bold text-primary">$0.00</p>
+                                        <p class="text-xs text-[#617589] dark:text-gray-400">ROI: <span id="investorROI">0%</span></p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Comisión Plataforma</p>
+                                        <p id="platformFee" class="text-lg font-bold text-[#111418] dark:text-white">$0.00</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                        <p class="text-sm text-[#617589] dark:text-gray-400 mb-1">Comisión Legal/Anchor</p>
+                                        <p id="legalFee" class="text-lg font-bold text-[#111418] dark:text-white">$0.00</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms -->
+                        <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="terms" required class="mt-1"/>
+                                <label for="terms" class="text-sm text-[#617589] dark:text-gray-400">
+                                    Acepto que esta factura es legítima y que autorizo la <strong>cesión de derechos de cobro</strong> a través de CodoChain. Entiendo que el pago final será dirigido a la cuenta de custodia para distribución automática a los inversores.
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full h-14 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-xl font-bold text-lg transition-all shadow-lg shadow-purple-500/20">
+                            <span class="flex items-center justify-center gap-3">
+                                <span class="material-symbols-outlined text-[24px]">token</span>
+                                Tokenizar Factura
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

@@ -63,3 +63,122 @@ El objetivo para el cierre del Ideatón (31 de Diciembre) es presentar la prueba
 
 slogan
 El más potente para jurado y PyMEs es: “Codo a codo, liquidez global.” Porque refleja el espíritu de unión (“codo a codo”), la solución concreta (liquidez) y el alcance internacional (global).
+
+
+🧩 Cómo plantear la solución en el pitch
+Idea real + blockchain como solución
+
+El problema: PyMEs con plazos de pago largos y falta de liquidez.
+
+La solución: tokenizar facturas y usar blockchain para garantizar transparencia, automatización y distribución de pagos.
+
+El argumento: “Investigamos que el factoring ya existe en LATAM, pero es caro y burocrático. Con blockchain reducimos costos y tiempos, y damos acceso global a inversores.”
+
+Aspecto legal
+
+Reconocer que cada país tiene su propia regulación (Bolivia, Chile, México, etc.).
+
+Mostrar que ya identificaste la necesidad de partners legales/anchors para validar facturas y asegurar la cesión de derechos.
+
+Decir: “Necesitamos más guía legal para adaptar el modelo a cada país, pero la base tecnológica ya está lista.”
+
+⏱️ Tiempo para un MVP
+Hackathon / corto plazo (1–2 meses):
+
+Tokenización básica de facturas en Stellar.
+
+Smart contract de escrow para distribución automática.
+
+Interfaz simple para PyMEs e inversores.
+
+Mediano plazo (3–6 meses):
+
+Integración con un Anchor local.
+
+Validación legal de facturas.
+
+Dashboard con métricas de rendimiento.
+
+💰 Modelo de cobro
+Porcentaje por operación:
+
+Lo lógico es cobrar entre 5% y 15% por cada factura tokenizada, dependiendo del riesgo y del mercado.
+
+Ejemplo:
+
+Factura de $1.000.
+
+Inversor paga $900 (10% de descuento).
+
+PyME recibe $880.
+
+Plataforma cobra $20 (2%), Anchor cobra $10 (1%), inversor gana $100 al cobrar la factura completa.
+
+No mensual fijo: Mejor cobrar por operación, porque es más transparente y escalable.
+
+📊 Rentabilidad y comparación con el mercado
+El factoring tradicional en LATAM cobra entre 15% y 25% anual.
+
+Tu modelo puede ser más competitivo: 5–15% por operación, con liquidez inmediata y menos burocracia.
+
+Esto demuestra que no es irreal ni “ganancia del 1%”, sino un modelo alineado con lo que ya existe, pero optimizado con blockchain.
+
+👉 Con esto, tu pitch muestra que:
+
+La idea es real y aplicable.
+
+El MVP se puede construir en semanas.
+
+El modelo de negocio es lógico y competitivo.
+
+Respuesta rápida: Para contactar a tus futuros representantes (partners legales/anchors), debes identificar perfiles ágiles como factoring boutique, fintechs locales, bufetes tech y anchors Stellar ya activos en LATAM. Luego, ofrecerles un modelo de negocio claro: nuevos clientes, cero riesgo financiero y comisiones por validación.
+
+🔎 Ejemplos reales de posibles partners en Bolivia y LATAM
+Con base en la búsqueda:
+
+Fortaleza SAFI – Fondo Factoring Internacional  
+Fondo de inversión cerrado que financia a PyMEs exportadoras mediante factoring internacional.
+Perfil A: Empresa de factoring boutique.
+
+Empresas de servicios financieros complementarios supervisadas por ASFI  
+Incluyen compañías de factoraje y arrendamiento financiero, registradas oficialmente en Bolivia.
+Perfil A/B: Factoring regulado y fintechs locales.
+
+Anchors Stellar en LATAM (ej. Anclap, Settle Network, Felix Pago)  
+Ya integrados en la red Stellar, ofrecen rampas de entrada/salida para monedas locales.
+Perfil D: Anchors existentes con experiencia blockchain.
+
+Bitso (México/Latam)  
+Fintech líder en servicios cripto que anunció integración con Stellar para pagos internacionales.
+Perfil B/D: Fintech regional con infraestructura lista.
+
+📬 Estrategia de contacto
+Dónde buscarlos
+
+Directorio oficial de Anchors de Stellar.
+
+LinkedIn con keywords: Gerente de Factoring, Abogado Fintech, Innovación Financiera.
+
+Cámaras de Comercio locales (Bolivia, Chile, Argentina).
+
+Cómo acercarte
+
+Usa un pitch de negocio, no un favor.
+
+Resalta: comisión por validación, nuevos clientes, innovación sin inversión tecnológica.
+
+Envía un correo o mensaje en LinkedIn con la plantilla que ya tienes.
+
+Hackathon Strategy
+
+Muestra logos de empresas reales (ej. Fortaleza SAFI, Anclap) con la nota: “Potential Partnership / En negociación”.
+
+Valida con un abogado o contador amigo: si acepta el 1% de comisión, ya tienes prueba de mercado.
+
+Menciona el estándar SEP-31 de Stellar para demostrar conocimiento técnico y conexión con Anchors existentes.
+
+✅ Conclusión
+Tu plan debe mostrar que sabes a quién buscar, qué ofrecer y cómo contactarlos. Para el pitch, basta con demostrar que ya identificaste empresas como Fortaleza SAFI en Bolivia y Anchors Stellar como Anclap o Settle Network en LATAM, y que tu propuesta es atractiva para ellos.
+
+¿Quieres que te arme un mini cuadro comparativo con pros y contras de cada tipo de partner (factoring boutique, fintech, bufete tech, anchor Stellar) para que lo uses en tu presentación?
+

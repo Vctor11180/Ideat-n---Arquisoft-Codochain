@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CodoChain - Ayuda Inversor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="../assets/css/styles.css" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/mobile-menu.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                },
+            },
+        }
+    </script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            // Verificar que el perfil sea comprador
+            verifyProfile('comprador');
+            
+            // Mostrar badge de perfil
+            displayProfileBadge();
+        });
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white antialiased">
+    <div class="flex min-h-screen w-full flex-row overflow-hidden">
+        <!-- Mobile Overlay -->
+        <div id="mobileOverlay" class="mobile-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-[#dbe0e6] bg-white dark:bg-[#1a202c] dark:border-[#2d3748] fixed lg:static inset-y-0 left-0 z-50">
+            <div class="flex h-full flex-col justify-between p-4">
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center gap-3 px-2 py-3 mb-4 pb-4 border-b border-[#dbe0e6] dark:border-[#2d3748]">
+                        <div class="size-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                            <span class="material-symbols-outlined text-[24px]">account_balance</span>
+                        </div>
+                        <div class="flex flex-col flex-1">
+                            <h1 class="text-[#111418] dark:text-white text-base font-bold">CodoChain</h1>
+                            <div id="profileBadge"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="index.html">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            <span class="text-sm font-medium">Dashboard</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="marketplace.html">
+                            <span class="material-symbols-outlined">store</span>
+                            <span class="text-sm font-medium">Marketplace</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="mis-inversiones.html">
+                            <span class="material-symbols-outlined">trending_up</span>
+                            <span class="text-sm font-medium">Mis Inversiones</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-[#617589] dark:text-gray-300 transition-colors" href="billetera.html">
+                            <span class="material-symbols-outlined">account_balance_wallet</span>
+                            <span class="text-sm font-medium">Billetera</span>
+                        </a>
+                        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary" href="ayuda.html">
+                            <span class="material-symbols-outlined fill-1">help</span>
+                            <span class="text-sm font-medium">Ayuda</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="border-t border-[#dbe0e6] dark:border-[#2d3748] pt-4">
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="logout()">
+                        <span class="material-symbols-outlined text-[#617589] dark:text-gray-400">logout</span>
+                        <span class="text-sm text-[#617589] dark:text-gray-400">Cerrar Sesión</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <header class="border-b border-[#dbe0e6] dark:border-[#2d3748] bg-white dark:bg-[#1a202c] sticky top-0 z-10">
+                <div class="flex items-center justify-between px-4 lg:px-6 py-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-[#111418] dark:text-white">Centro de Ayuda</h1>
+                        <p class="text-sm text-[#617589] dark:text-gray-400">Guía para inversores</p>
+                    </div>
+                    <a href="index.html" class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                        <span class="material-symbols-outlined text-[20px] text-[#617589] dark:text-gray-400">arrow_back</span>
+                        <span class="text-sm text-[#617589] dark:text-gray-400">Volver</span>
+                    </a>
+                </div>
+            </header>
+
+            <div class="p-4 lg:p-6 max-w-4xl mx-auto space-y-4 lg:space-y-6">
+                <!-- Cómo Funciona -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <h2 class="text-xl font-bold text-[#111418] dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[28px]">info</span>
+                        ¿Cómo funciona CodoChain para Inversores?
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 size-10 rounded-full bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
+                                <span class="text-primary font-bold">1</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#111418] dark:text-white mb-1">Explora el Marketplace</h3>
+                                <p class="text-sm text-[#617589] dark:text-gray-400">Navega por facturas tokenizadas disponibles. Filtra por rating, plazo de vencimiento o ROI esperado. Cada factura muestra detalles completos del pagador y el vendedor.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 size-10 rounded-full bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
+                                <span class="text-primary font-bold">2</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#111418] dark:text-white mb-1">Invierte desde $1 USD</h3>
+                                <p class="text-sm text-[#617589] dark:text-gray-400">Elige cuánto quieres invertir en cada factura. Puedes diversificar invirtiendo pequeñas cantidades en múltiples facturas para reducir el riesgo.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 size-10 rounded-full bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
+                                <span class="text-primary font-bold">3</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#111418] dark:text-white mb-1">Recibe Rendimientos</h3>
+                                <p class="text-sm text-[#617589] dark:text-gray-400">Al vencimiento de la factura, recibes automáticamente el pago completo (capital + ganancia) en tu wallet Stellar. Los rendimientos típicos son del 4-15% anual.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preguntas Frecuentes -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <h2 class="text-xl font-bold text-[#111418] dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[28px]">help</span>
+                        Preguntas Frecuentes
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-bold text-[#111418] dark:text-white mb-2">¿Qué es una factura tokenizada?</h3>
+                            <p class="text-sm text-[#617589] dark:text-gray-400">Es una factura por cobrar convertida en tokens digitales en la blockchain Stellar. Compras tokens que representan una parte de esa factura y recibes el pago proporcional al vencimiento.</p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#111418] dark:text-white mb-2">¿Cuál es el riesgo de inversión?</h3>
+                            <p class="text-sm text-[#617589] dark:text-gray-400">Toda inversión conlleva riesgos. El riesgo principal es que el pagador final no pague la factura. Sin embargo, las facturas están validadas por partners legales y hay mecanismos de cobranza. Diversificar reduce el riesgo.</p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#111418] dark:text-white mb-2">¿Cuánto tiempo tarda en pagarse?</h3>
+                            <p class="text-sm text-[#617589] dark:text-gray-400">Depende del plazo de vencimiento de la factura (típicamente 30-120 días). Recibes el pago automáticamente al vencimiento en tu wallet Stellar en USDC.</p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#111418] dark:text-white mb-2">¿Puedo vender mis tokens antes del vencimiento?</h3>
+                            <p class="text-sm text-[#617589] dark:text-gray-400">Actualmente, los tokens se mantienen hasta el vencimiento. Estamos trabajando en un mercado secundario para que puedas vender antes si lo necesitas.</p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#111418] dark:text-white mb-2">¿Necesito conectar mi wallet Stellar?</h3>
+                            <p class="text-sm text-[#617589] dark:text-gray-400">Sí, necesitas Freighter Wallet o compatible para recibir los pagos. Puedes explorar en modo invitado, pero para invertir y recibir pagos necesitas wallet conectada.</p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#111418] dark:text-white mb-2">¿Qué es el rating de una factura?</h3>
+                            <p class="text-sm text-[#617589] dark:text-gray-400">El rating (A+, A, B+, etc.) indica la calidad crediticia del pagador. Facturas con rating A+ tienen menor riesgo pero pueden ofrecer menor ROI. Facturas con rating B pueden ofrecer mayor ROI pero más riesgo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estrategias de Inversión -->
+                <div class="bg-gradient-to-r from-primary to-blue-600 rounded-xl p-6 text-white">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[28px]">lightbulb</span>
+                        Estrategias de Inversión
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+                            <h3 class="font-bold mb-2">Diversificación</h3>
+                            <p class="text-sm text-blue-100">Invierte pequeñas cantidades en múltiples facturas en lugar de todo en una sola. Esto reduce el riesgo si alguna factura no se paga.</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+                            <h3 class="font-bold mb-2">Ladder de Vencimientos</h3>
+                            <p class="text-sm text-blue-100">Combina facturas con diferentes plazos (30, 60, 90 días) para tener flujos de efectivo regulares en lugar de todo al mismo tiempo.</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+                            <h3 class="font-bold mb-2">Balance Riesgo/Retorno</h3>
+                            <p class="text-sm text-blue-100">Facturas con rating A+ ofrecen seguridad pero menor ROI. Facturas con rating B ofrecen mayor ROI pero más riesgo. Encuentra tu balance ideal.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ejemplo de Retorno -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <h2 class="text-xl font-bold text-[#111418] dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[28px]">calculate</span>
+                        Ejemplo de Retorno de Inversión
+                    </h2>
+                    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-[#617589] dark:text-gray-400">Inversión inicial</span>
+                            <span class="font-bold text-[#111418] dark:text-white">$1,000 USD</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-[#617589] dark:text-gray-400">Factura: $10,000 a 90 días</span>
+                            <span class="font-bold text-[#111418] dark:text-white">Descuento 5%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-[#617589] dark:text-gray-400">Precio de compra</span>
+                            <span class="font-bold text-[#111418] dark:text-white">$950 USD</span>
+                        </div>
+                        <div class="border-t border-blue-200 dark:border-blue-800 pt-3 flex justify-between items-center">
+                            <span class="text-lg font-bold text-fintech-green">Recibirás al vencimiento</span>
+                            <span class="text-2xl font-bold text-fintech-green">$1,000 USD</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-[#617589] dark:text-gray-400">Ganancia</span>
+                            <span class="font-bold text-fintech-green">$50 USD (5.26% ROI en 90 días)</span>
+                        </div>
+                        <p class="text-xs text-[#617589] dark:text-gray-400 mt-2">Equivale a ~21% anual si reinviertes continuamente.</p>
+                    </div>
+                </div>
+
+                <!-- Contacto -->
+                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+                    <h2 class="text-xl font-bold text-[#111418] dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[28px]">support_agent</span>
+                        ¿Necesitas más ayuda?
+                    </h2>
+                    <p class="text-sm text-[#617589] dark:text-gray-400 mb-4">
+                        Si tienes dudas sobre alguna inversión o necesitas asistencia, contáctanos:
+                    </p>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary text-[20px]">email</span>
+                            <span class="text-sm text-[#111418] dark:text-white">soporte@codochain.com</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary text-[20px]">chat</span>
+                            <span class="text-sm text-[#111418] dark:text-white">Chat en vivo (Lun-Vie 9:00-18:00)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+
