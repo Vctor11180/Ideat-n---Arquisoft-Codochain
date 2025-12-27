@@ -9,7 +9,9 @@ import { getAccountTransactions, accountExists } from '../../services/stellar';
 
 export default function VendedorBilletera() {
   const { profile, walletAddress } = useProfile();
-  const address = walletAddress || Storage.getWalletAddress() || 'GUEST_MODE';
+  // Verificar PRIMERO si está en modo invitado
+  const isGuestMode = Storage.isGuestMode();
+  const address = isGuestMode ? 'GUEST_MODE' : (walletAddress || Storage.getWalletAddress() || 'GUEST_MODE');
   const shortAddress = getShortAddress(address);
   const [balance, setBalance] = useState({ usdc: 0, xlm: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -22,6 +24,16 @@ export default function VendedorBilletera() {
 
   useEffect(() => {
     const loadBalance = async () => {
+      // Si está en modo invitado, mostrar datos mock y NO verificar blockchain
+      if (isGuestMode || address === 'GUEST_MODE') {
+        setBalance({ usdc: 42750.00, xlm: 125.50 });
+        setIsLoading(false);
+        setAccountVerified(false);
+        setRealTransactions([]);
+        return;
+      }
+      
+      // Solo verificar blockchain si NO es modo invitado
       if (address && address !== 'GUEST_MODE') {
         try {
           setIsLoading(true);
@@ -43,9 +55,10 @@ export default function VendedorBilletera() {
           }
         } catch (error) {
           console.error('Error cargando balance:', error);
-          // Mantener valores mock en caso de error
-          setBalance({ usdc: 42750.00, xlm: 125.50 });
+          // Si hay error, mostrar 0 (no datos mock para wallets reales)
+          setBalance({ usdc: 0, xlm: 0 });
           setAccountVerified(false);
+          setRealTransactions([]);
         } finally {
           setIsLoading(false);
         }
@@ -54,11 +67,12 @@ export default function VendedorBilletera() {
         setBalance({ usdc: 42750.00, xlm: 125.50 });
         setIsLoading(false);
         setAccountVerified(false);
+        setRealTransactions([]);
       }
     };
 
     loadBalance();
-  }, [address]);
+  }, [address, isGuestMode]);
 
   const verifyAccountOnBlockchain = async () => {
     if (address === 'GUEST_MODE') return;
@@ -213,26 +227,81 @@ export default function VendedorBilletera() {
         <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
           <h3 className="text-lg font-bold text-[#111418] dark:text-white mb-4">Transacciones Recientes</h3>
           <div className="space-y-4">
-            {[
-              { id: 'INV-2024-002', amount: 4750, days: 2 },
-              { id: 'INV-2024-001', amount: 9600, days: 5 },
-            ].map((tx) => (
-              <div key={tx.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div className="flex items-center gap-4">
-                  <div className="size-10 rounded-lg bg-green-100 dark:bg-green-900/20 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-fintech-green text-[20px]">arrow_downward</span>
+            {address === 'GUEST_MODE' ? (
+              // Modo invitado: mostrar datos de ejemplo
+              [
+                { id: 'INV-2024-002', amount: 4750, days: 2 },
+                { id: 'INV-2024-001', amount: 9600, days: 5 },
+              ].map((tx) => (
+                <div key={tx.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div className="flex items-center gap-4">
+                    <div className="size-10 rounded-lg bg-green-100 dark:bg-green-900/20 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-fintech-green text-[20px]">arrow_downward</span>
+                    </div>
+                    <div>
+                      <p className="font-medium text-[#111418] dark:text-white">Factura {tx.id}</p>
+                      <p className="text-xs text-[#617589] dark:text-gray-400">Hace {tx.days} días</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-[#111418] dark:text-white">Factura {tx.id}</p>
-                    <p className="text-xs text-[#617589] dark:text-gray-400">Hace {tx.days} días</p>
+                  <div className="text-right">
+                    <p className="font-bold text-fintech-green">+{formatCurrency(tx.amount)}</p>
+                    <p className="text-xs text-[#617589] dark:text-gray-400">USDC</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="font-bold text-fintech-green">+{formatCurrency(tx.amount)}</p>
-                  <p className="text-xs text-[#617589] dark:text-gray-400">USDC</p>
-                </div>
+              ))
+            ) : accountVerified && realTransactions.length > 0 ? (
+              // Wallet verificada: mostrar transacciones reales de la blockchain
+              realTransactions.map((tx: any) => {
+                const date = new Date(tx.created_at);
+                const daysAgo = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
+                const amount = parseFloat(tx.amount || '0');
+                const isPositive = amount > 0;
+                
+                return (
+                  <div key={tx.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="flex items-center gap-4">
+                      <div className={`size-10 rounded-lg flex items-center justify-center ${
+                        isPositive ? 'bg-green-100 dark:bg-green-900/20' : 'bg-red-100 dark:bg-red-900/20'
+                      }`}>
+                        <span className={`material-symbols-outlined text-[20px] ${
+                          isPositive ? 'text-fintech-green' : 'text-red-600 dark:text-red-400'
+                        }`}>
+                          {isPositive ? 'arrow_downward' : 'arrow_upward'}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="font-medium text-[#111418] dark:text-white">
+                          {tx.type || 'Transacción'} {tx.id ? `#${tx.id.slice(-8)}` : ''}
+                        </p>
+                        <p className="text-xs text-[#617589] dark:text-gray-400">
+                          {daysAgo === 0 ? 'Hoy' : daysAgo === 1 ? 'Hace 1 día' : `Hace ${daysAgo} días`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className={`font-bold ${isPositive ? 'text-fintech-green' : 'text-red-500'}`}>
+                        {isPositive ? '+' : ''}{formatCurrency(Math.abs(amount))}
+                      </p>
+                      <p className="text-xs text-[#617589] dark:text-gray-400">{tx.asset_code || 'XLM'}</p>
+                    </div>
+                  </div>
+                );
+              })
+            ) : accountVerified && realTransactions.length === 0 ? (
+              // Wallet verificada pero sin transacciones
+              <div className="text-center py-8">
+                <span className="material-symbols-outlined text-[48px] text-[#617589] dark:text-gray-400 mb-2">receipt_long</span>
+                <p className="text-[#617589] dark:text-gray-400">No hay transacciones aún</p>
+                <p className="text-xs text-[#617589] dark:text-gray-400 mt-1">Las transacciones aparecerán aquí cuando realices operaciones</p>
               </div>
-            ))}
+            ) : (
+              // Wallet no verificada
+              <div className="text-center py-8">
+                <span className="material-symbols-outlined text-[48px] text-yellow-600 dark:text-yellow-400 mb-2">info</span>
+                <p className="text-[#617589] dark:text-gray-400">Verifica tu cuenta para ver transacciones reales</p>
+                <p className="text-xs text-[#617589] dark:text-gray-400 mt-1">Haz clic en "Verificar en Blockchain" arriba</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

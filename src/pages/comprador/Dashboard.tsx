@@ -1,17 +1,56 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../../components/Layout';
 import Header from '../../components/Header';
 import { formatCurrency } from '../../utils/format';
 import { useProfile } from '../../context/ProfileContext';
+import { Storage } from '../../utils/storage';
+import { accountExists } from '../../services/stellar';
 
 export default function CompradorDashboard() {
-  const { profile } = useProfile();
-  const stats = {
+  const { profile, walletAddress } = useProfile();
+  // Verificar PRIMERO si está en modo invitado
+  const isGuestMode = Storage.isGuestMode();
+  const address = isGuestMode ? 'GUEST_MODE' : (walletAddress || Storage.getWalletAddress() || 'GUEST_MODE');
+  const [isRealWallet, setIsRealWallet] = useState(false);
+  const [checkingWallet, setCheckingWallet] = useState(true);
+  // Stats: mostrar datos mock solo en modo invitado
+  const stats = isRealWallet ? {
+    totalInvertido: 0,
+    rendimientoActual: 0,
+    inversionesActivas: 0,
+    promedioROI: 0,
+  } : {
     totalInvertido: 25000,
     rendimientoActual: 1250,
     inversionesActivas: 12,
     promedioROI: 5.8,
   };
+
+  useEffect(() => {
+    const checkWallet = async () => {
+      // Si está en modo invitado, NO verificar wallet
+      if (isGuestMode || address === 'GUEST_MODE') {
+        setIsRealWallet(false);
+        setCheckingWallet(false);
+        return;
+      }
+      
+      // Solo verificar wallet si NO es modo invitado
+      if (address && address !== 'GUEST_MODE') {
+        try {
+          const exists = await accountExists(address);
+          setIsRealWallet(exists);
+        } catch (error) {
+          setIsRealWallet(false);
+        }
+      } else {
+        setIsRealWallet(false);
+      }
+      setCheckingWallet(false);
+    };
+    checkWallet();
+  }, [address, isGuestMode]);
 
   if (profile !== 'comprador') return null;
 
@@ -22,6 +61,40 @@ export default function CompradorDashboard() {
         subtitle="Invierte en facturas tokenizadas y genera rendimientos"
       />
       <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
+        {/* Banner para wallet real */}
+        {!checkingWallet && isRealWallet && (
+          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+            <div className="flex items-start gap-3">
+              <span className="material-symbols-outlined text-green-600 dark:text-green-400 text-[24px]">verified</span>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-green-800 dark:text-green-200 mb-1">
+                  ✅ Wallet Verificada - Datos Reales
+                </p>
+                <p className="text-xs text-green-700 dark:text-green-300">
+                  Estás viendo datos reales de la blockchain Stellar. Los datos de ejemplo solo aparecen en modo invitado.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Banner para modo invitado */}
+        {!checkingWallet && !isRealWallet && address === 'GUEST_MODE' && (
+          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
+            <div className="flex items-start gap-3">
+              <span className="material-symbols-outlined text-yellow-600 dark:text-yellow-400 text-[24px]">info</span>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-yellow-800 dark:text-yellow-200 mb-1">
+                  ⚠️ Modo Invitado - Datos de Ejemplo
+                </p>
+                <p className="text-xs text-yellow-700 dark:text-yellow-300">
+                  Estás viendo datos de ejemplo. Conecta tu wallet Stellar para ver tus datos reales de la blockchain.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
           <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
@@ -31,8 +104,11 @@ export default function CompradorDashboard() {
               </div>
             </div>
             <p className="text-sm text-[#617589] dark:text-gray-400 mb-1">Total Invertido</p>
-            <p className="text-2xl font-bold text-[#111418] dark:text-white">{formatCurrency(stats.totalInvertido)}</p>
-            <p className="text-xs text-fintech-green mt-2">↑ +18% este mes</p>
+            <p className="text-2xl font-bold text-[#111418] dark:text-white">
+              {isRealWallet ? formatCurrency(0) : formatCurrency(stats.totalInvertido)}
+            </p>
+            {!isRealWallet && <p className="text-xs text-fintech-green mt-2">↑ +18% este mes</p>}
+            {isRealWallet && <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">No hay datos aún</p>}
           </div>
 
           <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
@@ -42,8 +118,11 @@ export default function CompradorDashboard() {
               </div>
             </div>
             <p className="text-sm text-[#617589] dark:text-gray-400 mb-1">Rendimiento Actual</p>
-            <p className="text-2xl font-bold text-[#111418] dark:text-white">{formatCurrency(stats.rendimientoActual)}</p>
-            <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">5% ganancia</p>
+            <p className="text-2xl font-bold text-[#111418] dark:text-white">
+              {isRealWallet ? formatCurrency(0) : formatCurrency(stats.rendimientoActual)}
+            </p>
+            {!isRealWallet && <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">5% ganancia</p>}
+            {isRealWallet && <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">No hay datos aún</p>}
           </div>
 
           <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
@@ -53,8 +132,11 @@ export default function CompradorDashboard() {
               </div>
             </div>
             <p className="text-sm text-[#617589] dark:text-gray-400 mb-1">Inversiones Activas</p>
-            <p className="text-2xl font-bold text-[#111418] dark:text-white">{stats.inversionesActivas}</p>
-            <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">Diversificadas</p>
+            <p className="text-2xl font-bold text-[#111418] dark:text-white">
+              {isRealWallet ? 0 : stats.inversionesActivas}
+            </p>
+            {!isRealWallet && <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">Diversificadas</p>}
+            {isRealWallet && <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">No hay datos aún</p>}
           </div>
 
           <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
@@ -64,8 +146,11 @@ export default function CompradorDashboard() {
               </div>
             </div>
             <p className="text-sm text-[#617589] dark:text-gray-400 mb-1">ROI Promedio</p>
-            <p className="text-2xl font-bold text-[#111418] dark:text-white">{stats.promedioROI}%</p>
-            <p className="text-xs text-fintech-green mt-2">Superior al mercado</p>
+            <p className="text-2xl font-bold text-[#111418] dark:text-white">
+              {isRealWallet ? '0%' : `${stats.promedioROI}%`}
+            </p>
+            {!isRealWallet && <p className="text-xs text-fintech-green mt-2">Superior al mercado</p>}
+            {isRealWallet && <p className="text-xs text-[#617589] dark:text-gray-400 mt-2">No hay datos aún</p>}
           </div>
         </div>
 
@@ -91,75 +176,111 @@ export default function CompradorDashboard() {
           </div>
         </div>
 
-        {/* Portfolio Distribution */}
-        <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
-          <h3 className="text-xl font-bold text-[#111418] dark:text-white mb-6">Distribución de Portafolio</h3>
-          <div className="space-y-4">
-            {[
-              { label: 'Facturas corto plazo (30-60 días)', percentage: 40, color: 'fintech-green' },
-              { label: 'Facturas mediano plazo (60-90 días)', percentage: 35, color: 'primary' },
-              { label: 'Facturas largo plazo (90-120 días)', percentage: 25, color: 'purple-600' },
-            ].map((item) => (
-              <div key={item.label}>
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-[#617589] dark:text-gray-400">{item.label}</span>
-                  <span className="text-sm font-bold text-[#111418] dark:text-white">{item.percentage}%</span>
+        {/* Portfolio Distribution - Solo mostrar en modo invitado */}
+        {!isRealWallet && (
+          <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+            <h3 className="text-xl font-bold text-[#111418] dark:text-white mb-6">Distribución de Portafolio</h3>
+            <div className="space-y-4">
+              {[
+                { label: 'Facturas corto plazo (30-60 días)', percentage: 40, color: 'fintech-green' },
+                { label: 'Facturas mediano plazo (60-90 días)', percentage: 35, color: 'primary' },
+                { label: 'Facturas largo plazo (90-120 días)', percentage: 25, color: 'purple-600' },
+              ].map((item) => (
+                <div key={item.label}>
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-sm text-[#617589] dark:text-gray-400">{item.label}</span>
+                    <span className="text-sm font-bold text-[#111418] dark:text-white">{item.percentage}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full bg-${item.color} rounded-full transition-all`}
+                      style={{ width: `${item.percentage}%` }}
+                    ></div>
+                  </div>
                 </div>
-                <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full bg-${item.color} rounded-full transition-all`}
-                    style={{ width: `${item.percentage}%` }}
-                  ></div>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Recent Investments */}
-        <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold text-[#111418] dark:text-white">Tus Inversiones Recientes</h3>
-            <Link to="/comprador/mis-inversiones" className="text-sm text-primary hover:underline font-medium">
-              Ver todas
-            </Link>
+        {/* Mensaje para wallet real sin datos */}
+        {isRealWallet && (
+          <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+            <div className="text-center py-8">
+              <span className="material-symbols-outlined text-[48px] text-[#617589] dark:text-gray-400 mb-2">pie_chart</span>
+              <p className="text-[#617589] dark:text-gray-400 font-medium">No hay datos de portafolio aún</p>
+              <p className="text-xs text-[#617589] dark:text-gray-400 mt-1">Realiza inversiones para ver tu distribución aquí</p>
+            </div>
           </div>
-          
-          <div className="space-y-4">
-            {[
-              { company: 'TechStart SRL', id: 'INV-001', amount: 2000, roi: 4, days: 45, rating: 'A', progress: 60 },
-              { company: 'Comercial Andina', id: 'INV-002', amount: 1500, roi: 5, days: 30, rating: 'A+', progress: 100 },
-              { company: 'InnovaBolivia', id: 'INV-003', amount: 3500, roi: 6, days: 90, rating: 'B+', progress: 80 },
-            ].map((inv) => (
-              <div key={inv.id} className="border border-[#dbe0e6] dark:border-[#2d3748] rounded-lg p-4 hover:border-primary dark:hover:border-primary transition-colors">
-                <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                  <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-primary text-[20px]">receipt</span>
+        )}
+
+        {/* Recent Investments - Solo mostrar en modo invitado */}
+        {!isRealWallet ? (
+          <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-bold text-[#111418] dark:text-white">Tus Inversiones Recientes</h3>
+              <Link to="/comprador/mis-inversiones" className="text-sm text-primary hover:underline font-medium">
+                Ver todas
+              </Link>
+            </div>
+            
+            <div className="space-y-4">
+              {[
+                { company: 'TechStart SRL', id: 'INV-001', amount: 2000, roi: 4, days: 45, rating: 'A', progress: 60 },
+                { company: 'Comercial Andina', id: 'INV-002', amount: 1500, roi: 5, days: 30, rating: 'A+', progress: 100 },
+                { company: 'InnovaBolivia', id: 'INV-003', amount: 3500, roi: 6, days: 90, rating: 'B+', progress: 80 },
+              ].map((inv) => (
+                <div key={inv.id} className="border border-[#dbe0e6] dark:border-[#2d3748] rounded-lg p-4 hover:border-primary dark:hover:border-primary transition-colors">
+                  <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className="size-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <span className="material-symbols-outlined text-primary text-[20px]">receipt</span>
+                      </div>
+                      <div>
+                        <p className="font-medium text-[#111418] dark:text-white">{inv.company}</p>
+                        <p className="text-xs text-[#617589] dark:text-gray-400">{inv.id} • Vence en {inv.days} días</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium text-[#111418] dark:text-white">{inv.company}</p>
-                      <p className="text-xs text-[#617589] dark:text-gray-400">{inv.id} • Vence en {inv.days} días</p>
+                    <div className="text-right">
+                      <p className="font-bold text-[#111418] dark:text-white">{formatCurrency(inv.amount)}</p>
+                      <p className="text-xs text-fintech-green">+{inv.roi}% ROI</p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold text-[#111418] dark:text-white">{formatCurrency(inv.amount)}</p>
-                    <p className="text-xs text-fintech-green">+{inv.roi}% ROI</p>
+                  <div className="flex items-center justify-between">
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                      inv.rating.startsWith('A') ? 'bg-green-50 dark:bg-green-900/20 text-fintech-green' :
+                      'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400'
+                    }`}>
+                      Rating {inv.rating}
+                    </span>
+                    <span className="text-xs text-[#617589] dark:text-gray-400">{inv.progress}% financiado</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                    inv.rating.startsWith('A') ? 'bg-green-50 dark:bg-green-900/20 text-fintech-green' :
-                    'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400'
-                  }`}>
-                    Rating {inv.rating}
-                  </span>
-                  <span className="text-xs text-[#617589] dark:text-gray-400">{inv.progress}% financiado</span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-white dark:bg-[#1a202c] rounded-xl border border-[#dbe0e6] dark:border-[#2d3748] p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-bold text-[#111418] dark:text-white">Tus Inversiones Recientes</h3>
+              <Link to="/comprador/mis-inversiones" className="text-sm text-primary hover:underline font-medium">
+                Ver todas
+              </Link>
+            </div>
+            <div className="text-center py-8">
+              <span className="material-symbols-outlined text-[48px] text-[#617589] dark:text-gray-400 mb-2">receipt_long</span>
+              <p className="text-[#617589] dark:text-gray-400 font-medium">No hay inversiones aún</p>
+              <p className="text-xs text-[#617589] dark:text-gray-400 mt-1">Explora el marketplace para comenzar a invertir</p>
+              <Link
+                to="/comprador/marketplace"
+                className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-primary hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">store</span>
+                Ir al Marketplace
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Info Banner */}
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">

@@ -236,7 +236,44 @@ export async function getAccountTransactions(publicKey: string, limit: number = 
       .order('desc')
       .call();
     
-    return transactions.records;
+    // Procesar transacciones para obtener información útil
+    const processedTransactions = transactions.records.map((tx: any) => {
+      // Buscar operaciones de pago en la transacción
+      const paymentOps = tx.operations?.filter((op: any) => 
+        op.type === 'payment' || op.type_i === 1
+      ) || [];
+      
+      // Obtener el primer pago relevante
+      const payment = paymentOps.find((op: any) => 
+        op.to === publicKey || op.destination === publicKey
+      ) || paymentOps[0];
+      
+      let amount = 0;
+      let assetCode = 'XLM';
+      
+      if (payment) {
+        if (payment.asset_type === 'native' || payment.asset_type === 'native') {
+          amount = parseFloat(payment.amount || '0');
+          assetCode = 'XLM';
+        } else {
+          amount = parseFloat(payment.amount || '0');
+          assetCode = payment.asset_code || 'UNKNOWN';
+        }
+      }
+      
+      return {
+        id: tx.id,
+        hash: tx.hash,
+        created_at: tx.created_at,
+        amount: amount.toString(),
+        asset_code: assetCode,
+        type: payment ? (payment.to === publicKey || payment.destination === publicKey ? 'payment_received' : 'payment_sent') : 'unknown',
+        source_account: tx.source_account,
+        operation_count: tx.operation_count,
+      };
+    });
+    
+    return processedTransactions;
   } catch (error) {
     console.error('Error obteniendo transacciones:', error);
     return [];
